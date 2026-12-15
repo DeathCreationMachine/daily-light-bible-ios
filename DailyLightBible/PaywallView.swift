@@ -23,14 +23,15 @@ struct PaywallView: View {
                 Text("Daily Light Bible Pro")
                     .font(.display(30))
                     .foregroundStyle(Theme.ink)
-                Text("The full prayer, meditation, sleep story, and course library — plus every reading plan, the audio Bible, all worship playlists, unlimited notes and highlights, and verse image sharing.")
+                Text("The full prayer, meditation, sleep story, and course library — plus every reading plan, the human-voice Audio Bible, all worship playlists, unlimited notes and highlights, and verse image sharing.")
                     .foregroundStyle(Theme.muted)
 
                 VStack(alignment: .leading, spacing: 10) {
                     benefit("Full guided prayer & meditation library")
                     benefit("Sleep stories and calming meditations")
                     benefit("All reading plans and short courses")
-                    benefit("Audio Bible and all worship playlists")
+                    benefit("Human-voice Audio Bible — real narration, not a robot")
+                    benefit("All worship playlists")
                     benefit("Unlimited notes and highlights")
                     benefit("Verse image sharing")
                 }
@@ -41,7 +42,7 @@ struct PaywallView: View {
                         detail: "per year · about $3.33/month · best value")
                 planRow(yearly: false,
                         title: "Monthly",
-                        price: monetization.monthly?.displayPrice ?? "$6.99",
+                        price: monetization.monthly?.displayPrice ?? "$5.99",
                         detail: "per month")
 
                 PrimaryButton(title: monetization.isLoading ? "Please wait…" : "Start 3-day free trial") {
@@ -56,7 +57,7 @@ struct PaywallView: View {
                 }
                 .disabled(monetization.isLoading)
 
-                Text("3 days free, then \(selectedYearly ? (monetization.yearly?.displayPrice ?? "$39.99") + "/year" : (monetization.monthly?.displayPrice ?? "$6.99") + "/month") unless cancelled. Payment is charged to your Apple ID when the trial ends. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in Settings → Apple ID → Subscriptions.")
+                Text("3 days free, then \(selectedYearly ? (monetization.yearly?.displayPrice ?? "$39.99") + "/year" : (monetization.monthly?.displayPrice ?? "$5.99") + "/month") unless cancelled. Payment is charged to your Apple ID when the trial ends. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in Settings → Apple ID → Subscriptions.")
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
 
@@ -72,6 +73,8 @@ struct PaywallView: View {
                 }
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.gold)
+
+                BlessDeveloperCard()
             }
             .padding(24)
         }

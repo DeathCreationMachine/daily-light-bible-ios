@@ -13,6 +13,7 @@ struct MoreView: View {
             Form {
                 profileSection
                 subscriptionSection
+                supportSection
                 readingSection
                 notificationSection
                 habitSection
@@ -100,6 +101,15 @@ struct MoreView: View {
         }
     }
 
+    private var supportSection: some View {
+        Section {
+            BlessDeveloperCard()
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+        }
+        .task { await store.monetization.loadProducts() }
+    }
+
     private var readingSection: some View {
         Section("Reading") {
             Picker("Appearance", selection: $store.appearance) {
@@ -174,7 +184,7 @@ struct MoreView: View {
             Link("Terms of Use",
                  destination: URL(string: "https://example.com/daily-light-bible/terms")!)
             LabeledContent("Version", value: "1.0.0")
-            Text("Scripture: World English Bible, public domain. Devotionals, prayers, and stories are original to Daily Light Bible.")
+            Text("Scripture: World English Bible, public domain. Audio Bible: World English Bible read by Winfred W. Henson (public domain, via eBible.org). Devotionals, prayers, and stories are original to Daily Light Bible.")
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
         }

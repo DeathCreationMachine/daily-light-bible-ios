@@ -181,7 +181,11 @@ struct ReaderView: View {
         }
     }
 
+    private var chapterRefKey: String { "\(bookId).\(chapter)" }
+    private var isThisChapterAudio: Bool { store.audio.chapterAudioRef == chapterRefKey }
+
     private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(book?.name ?? bookId) \(chapter)")
@@ -194,9 +198,21 @@ struct ReaderView: View {
             Spacer()
             Button {
                 if store.isPro {
-                    if store.audio.isSpeaking {
+                    if isThisChapterAudio, store.audio.isSpeaking {
+                        // Text-to-speech fallback is playing; stop it.
                         store.audio.stopSpeaking()
+                        store.audio.stopChapterAudio()
+                    } else if isThisChapterAudio {
+                        store.audio.toggleChapterAudio()
+                    } else if let url = BibleData.shared.humanAudioURL(bookId: bookId, chapter: chapter) {
+                        store.audio.playChapterAudio(
+                            url: url,
+                            title: "\(book?.name ?? bookId) \(chapter) · Winfred W. Henson",
+                            refKey: chapterRefKey,
+                            fallbackText: verses.joined(separator: " "))
+                        store.recordActivity()
                     } else {
+                        // No verified human recording for this book; use TTS.
                         store.audio.speak(verses.joined(separator: " "))
                         store.recordActivity()
                     }
@@ -205,14 +221,35 @@ struct ReaderView: View {
                 }
             } label: {
                 VStack(spacing: 2) {
-                    Image(systemName: store.audio.isSpeaking ? "stop.circle.fill" : "play.circle.fill")
+                    Image(systemName: listenIcon)
                         .font(.title2)
-                    Text(store.isPro ? "Listen" : "Audio · Pro")
+                    Text(listenLabel)
                         .font(.caption2)
                 }
                 .foregroundStyle(Theme.gold)
             }
         }
+        if isThisChapterAudio, let title = store.audio.chapterAudioTitle {
+            Label(store.audio.isChapterLoading ? "Loading narration…" : title,
+                  systemImage: "waveform")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.gold)
+        }
+        }
+    }
+
+    private var listenIcon: String {
+        if isThisChapterAudio, store.audio.isSpeaking { return "stop.circle.fill" }
+        if isThisChapterAudio, store.audio.isChapterPlaying { return "pause.circle.fill" }
+        return "play.circle.fill"
+    }
+
+    private var listenLabel: String {
+        if !store.isPro { return "Audio · Pro" }
+        if isThisChapterAudio, store.audio.isSpeaking { return "Stop" }
+        if isThisChapterAudio, store.audio.isChapterPlaying { return "Pause" }
+        if isThisChapterAudio { return "Resume" }
+        return "Listen"
     }
 
     private func verseRow(number: Int, text: String) -> some View {

@@ -140,3 +140,49 @@ struct StreakPill: View {
         .clipShape(Capsule())
     }
 }
+
+/// One-time consumable tip for the developer. Unlocks nothing; shown in
+/// More and on the paywall. Not a charitable donation — a thank-you to the
+/// person who made the app.
+struct BlessDeveloperCard: View {
+    @EnvironmentObject var store: LightStore
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "gift.fill")
+                        .foregroundStyle(Theme.gold)
+                    Text("Bless the Developer")
+                        .font(.headline)
+                        .foregroundStyle(Theme.ink)
+                }
+                Text("Daily Light Bible is made by one developer. If this app blesses you, you can bless the developer back — God bless you.")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.muted)
+                if let thanks = store.monetization.thankYouMessage {
+                    Label(thanks, systemImage: "heart.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.success)
+                }
+                Button {
+                    Task { await store.monetization.purchaseSupport() }
+                } label: {
+                    Text(store.monetization.isLoading
+                         ? "Please wait…"
+                         : "Bless the Developer · \(store.monetization.supportProduct?.displayPrice ?? "$9.99")")
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .foregroundStyle(Theme.gold)
+                        .overlay(RoundedRectangle(cornerRadius: 14)
+                            .stroke(Theme.gold, lineWidth: 1.5))
+                }
+                .disabled(store.monetization.isLoading)
+                Text("One-time tip. It unlocks no features — Pro is separate above.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+            }
+        }
+    }
+}

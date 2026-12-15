@@ -105,7 +105,7 @@ struct OnboardingView: View {
             Text("Go deeper with Pro")
                 .font(.display(28))
                 .foregroundStyle(Theme.ink)
-            Text("The Bible, daily verse, and devotional are free forever. Pro unlocks the full prayer, sleep, and course library, every reading plan, the audio Bible, and unlimited notes — $39.99/year or $6.99/month after a 3-day free trial.")
+            Text("The Bible, daily verse, and devotional are free forever. Pro unlocks the full prayer, sleep, and course library, every reading plan, the human-voice Audio Bible (real narration, not a robot), and unlimited notes — $39.99/year or $5.99/month after a 3-day free trial.")
                 .foregroundStyle(Theme.muted)
             Button("See Pro plans") { showPaywall = true }
                 .font(.headline)
