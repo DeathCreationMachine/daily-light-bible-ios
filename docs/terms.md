@@ -7,7 +7,7 @@ Daily Light Bible provides Scripture (World English Bible, public domain),
 devotionals, guided prayer, audio, and courses for personal,
 non-commercial use.
 
-**Subscriptions:** Daily Light Bible Pro is offered at $6.99/month or
+**Subscriptions:** Daily Light Bible Pro is offered at $5.99/month or
 $39.99/year with a 3-day free trial for eligible new subscribers.
 Subscriptions renew automatically unless cancelled at least 24 hours before
 the end of the trial or current period. Manage or cancel in your App Store
