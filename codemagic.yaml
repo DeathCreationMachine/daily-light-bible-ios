@@ -24,8 +24,8 @@ workflows:
       - name: Build for iOS Simulator (no signing)
         script: |
           xcodebuild build \
-            -project Daily Light Bible.xcodeproj \
-            -scheme Daily Light Bible \
+            -project DailyLightBible.xcodeproj \
+            -scheme DailyLightBible \
             -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO
@@ -48,8 +48,8 @@ workflows:
         - app_store
       vars:
         BUNDLE_ID: "com.abdulrahman.dailylightbible"
-        XCODE_PROJECT: "Daily Light Bible.xcodeproj"
-        XCODE_SCHEME: "Daily Light Bible"
+        XCODE_PROJECT: "DailyLightBible.xcodeproj"
+        XCODE_SCHEME: "DailyLightBible"
       xcode: latest
     scripts:
       - name: Set up keychain
@@ -63,7 +63,7 @@ workflows:
           LATEST=$(app-store-connect get-latest-testflight-build-number "$APPLE_ID" 2>/dev/null || echo 0)
           NEXT=$(($LATEST + 1))
           echo "Setting build number to $NEXT (latest on TestFlight: $LATEST)"
-          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*/CURRENT_PROJECT_VERSION = $NEXT/" Daily Light Bible.xcodeproj/project.pbxproj
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*/CURRENT_PROJECT_VERSION = $NEXT/" DailyLightBible.xcodeproj/project.pbxproj
       - name: Build IPA
         script: |
           xcode-project build-ipa \
