@@ -1,0 +1,262 @@
+import SwiftUI
+
+struct TodayView: View {
+    @EnvironmentObject var store: LightStore
+    @State private var showJournalEditor = false
+    @State private var showPaywall = false
+    @State private var selectedSession: PrayerSession?
+
+    private var isEvening: Bool {
+        Calendar.current.component(.hour, from: Date()) >= 20
+    }
+    private var devotional: Devotional { BibleData.shared.devotionalForDay() }
+    private var dailyRef: VerseRef { BibleData.shared.dailyVerse() }
+    private var steps: [(id: String, title: String, icon: String)] {
+        [("verse", "Verse", "sunrise"), ("devotional", "Devotional", "book"),
+         ("prayer", "Prayer", "hands.sparkles"), ("journal", "Journal", "pencil.line")]
+    }
+    private var doneCount: Int { steps.filter { store.isTodayStepDone($0.id) }.count }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    header
+                    flowProgress
+                    if isEvening { sleepCard }
+                    verseCard
+                    devotionalCard
+                    prayerCard
+                    journalCard
+                    continueRails
+                    if !isEvening { sleepCard }
+                }
+                .padding(20)
+            }
+            .background(Theme.bg)
+            .navigationBarHidden(true)
+            .sheet(isPresented: $showJournalEditor) {
+                JournalEditorView().environmentObject(store)
+            }
+            .sheet(isPresented: $showPaywall) {
+                PaywallView().environmentObject(store)
+            }
+            .sheet(item: $selectedSession) { session in
+                SessionPlayerView(session: session).environmentObject(store)
+            }
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 4) {
+                Wordmark()
+                Text(Date().formatted(date: .complete, time: .omitted))
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+            }
+            Spacer()
+            if store.streakVisible { StreakPill(streak: store.streak) }
+        }
+    }
+
+    private var flowProgress: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    SectionTitle(text: "Today's rhythm")
+                    Spacer()
+                    Text("\(doneCount) of \(steps.count)")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.muted)
+                }
+                HStack(spacing: 8) {
+                    ForEach(steps, id: \.id) { step in
+                        VStack(spacing: 6) {
+                            Image(systemName: store.isTodayStepDone(step.id) ? "checkmark.circle.fill" : step.icon)
+                                .foregroundStyle(store.isTodayStepDone(step.id) ? Theme.success : Theme.gold)
+                            Text(step.title).font(.caption2).foregroundStyle(Theme.muted)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                if doneCount == steps.count {
+                    Text("Today's rhythm is complete. Well done — rest in it.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.success)
+                }
+            }
+        }
+    }
+
+    private var verseCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionTitle(text: "Verse of the day")
+                VerseTextView(ref: dailyRef, size: store.textSize + 2)
+                HStack(spacing: 16) {
+                    Button(store.isTodayStepDone("verse") ? "Received ✓" : "Receive this verse") {
+                        store.completeTodayStep("verse")
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.gold)
+                    ShareLink(item: "\(BibleData.shared.verseText(dailyRef)) — \(BibleData.shared.refLabel(dailyRef))") {
+                        Label("Share", systemImage: "square.and.arrow.up")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .foregroundStyle(Theme.gold)
+                }
+            }
+        }
+    }
+
+    private var devotionalCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    SectionTitle(text: "Daily devotional · \(devotional.theme)")
+                    Spacer()
+                    ProBadge(isFree: true)
+                }
+                Text(devotional.title).font(.display(22)).foregroundStyle(Theme.ink)
+                VerseTextView(ref: VerseRef.parse(devotional.ref), size: store.textSize)
+                Text(devotional.reflection)
+                    .foregroundStyle(Theme.ink)
+                    .lineSpacing(store.lineSpacing)
+                Text(devotional.prayer)
+                    .italic()
+                    .foregroundStyle(Theme.muted)
+                HStack(spacing: 16) {
+                    Button {
+                        if store.audio.isSpeaking {
+                            store.audio.stopSpeaking()
+                        } else {
+                            store.audio.speak("\(devotional.title). \(BibleData.shared.verseText(VerseRef.parse(devotional.ref))) \(devotional.reflection) \(devotional.prayer)")
+                        }
+                    } label: {
+                        Label(store.audio.isSpeaking ? "Stop" : "Listen",
+                              systemImage: store.audio.isSpeaking ? "stop.circle" : "play.circle")
+                    }
+                    Button(store.isTodayStepDone("devotional") ? "Done ✓" : "Mark as read") {
+                        store.completeTodayStep("devotional")
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.gold)
+            }
+        }
+    }
+
+    private var suggestedSession: PrayerSession {
+        if store.goals.contains("Find peace in anxiety") {
+            return Content.sessions.first { $0.topic == "Anxiety" } ?? Content.sessions[0]
+        }
+        if store.goals.contains("Sleep better") {
+            return Content.sessions.first { $0.kind == .sleep } ?? Content.sessions[0]
+        }
+        return Content.sessions[Calendar.current.component(.hour, from: Date()) < 12 ? 0 : 2]
+    }
+
+    private var prayerCard: some View {
+        let session = suggestedSession
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    SectionTitle(text: "Guided prayer")
+                    Spacer()
+                    ProBadge(isFree: isSessionFree(session) || store.isPro)
+                }
+                Text(session.title).font(.display(22)).foregroundStyle(Theme.ink)
+                Text(session.description).foregroundStyle(Theme.muted)
+                Button {
+                    if isSessionFree(session) || store.isPro {
+                        selectedSession = session
+                    } else {
+                        showPaywall = true
+                    }
+                } label: {
+                    Label("Begin · 5, 10, or 15 minutes", systemImage: "play.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .foregroundStyle(Theme.gold)
+            }
+        }
+    }
+
+    private var journalCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(text: "Prayer journal")
+                Text(store.isTodayStepDone("journal")
+                     ? "You have journaled today. Your words are kept safely on this device."
+                     : "What is on your heart today? A few honest lines are enough.")
+                    .foregroundStyle(Theme.muted)
+                Button {
+                    showJournalEditor = true
+                } label: {
+                    Label("Write in journal", systemImage: "pencil.line")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .foregroundStyle(Theme.gold)
+            }
+        }
+    }
+
+    private var sleepCard: some View {
+        let session = Content.sessions.first { $0.kind == .sleep } ?? Content.sessions[0]
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    SectionTitle(text: isEvening ? "Tonight" : "Sleep & rest")
+                    Spacer()
+                    ProBadge(isFree: isSessionFree(session) || store.isPro)
+                }
+                Text(session.title).font(.display(22)).foregroundStyle(Theme.ink)
+                Text(session.description).foregroundStyle(Theme.muted)
+                Button {
+                    if isSessionFree(session) || store.isPro {
+                        selectedSession = session
+                    } else {
+                        showPaywall = true
+                    }
+                } label: {
+                    Label("Listen before sleep", systemImage: "moon.stars")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .foregroundStyle(Theme.gold)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var continueRails: some View {
+        if let last = store.lastRead {
+            Card {
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionTitle(text: "Continue reading")
+                    Text("\(BibleData.shared.book(last.bookId)?.name ?? last.bookId) \(last.chapter)")
+                        .font(.display(20))
+                        .foregroundStyle(Theme.ink)
+                    Text("Pick up in the Bible tab where you left off.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                }
+            }
+        }
+        if let planId = store.activePlanId,
+           let plan = Plans.all.first(where: { $0.id == planId }) {
+            let done = store.planProgress[planId]?.count ?? 0
+            Card {
+                VStack(alignment: .leading, spacing: 8) {
+                    SectionTitle(text: "Reading plan")
+                    Text(plan.title).font(.display(20)).foregroundStyle(Theme.ink)
+                    ProgressView(value: Double(done), total: Double(plan.days.count))
+                        .tint(Theme.gold)
+                    Text("\(done) of \(plan.days.count) days complete")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                }
+            }
+        }
+    }
+}

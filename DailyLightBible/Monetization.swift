@@ -1,0 +1,96 @@
+import Foundation
+import StoreKit
+
+/// StoreKit 2 subscription handling. Product IDs must match App Store Connect:
+/// a subscription group with monthly + yearly, 3-day introductory free trial
+/// configured on both products (see PUBLISHING.md).
+@MainActor
+final class Monetization: ObservableObject {
+    static let monthlyId = "com.abdulrahman.dailylightbible.pro.monthly"
+    static let yearlyId = "com.abdulrahman.dailylightbible.pro.yearly"
+
+    @Published private(set) var products: [Product] = []
+    @Published private(set) var isPro = false
+    @Published private(set) var isLoading = false
+    @Published var errorMessage: String?
+
+    private var updatesTask: Task<Void, Never>?
+
+    init() {
+        updatesTask = Task { [weak self] in
+            for await update in Transaction.updates {
+                if case .verified(let transaction) = update {
+                    await transaction.finish()
+                    await self?.refreshEntitlements()
+                }
+            }
+        }
+        Task {
+            await loadProducts()
+            await refreshEntitlements()
+        }
+    }
+
+    deinit { updatesTask?.cancel() }
+
+    var monthly: Product? { products.first { $0.id == Self.monthlyId } }
+    var yearly: Product? { products.first { $0.id == Self.yearlyId } }
+
+    func loadProducts() async {
+        do {
+            products = try await Product.products(for: [Self.monthlyId, Self.yearlyId])
+                .sorted { $0.price < $1.price }
+        } catch {
+            // Prices fall back to the documented $6.99 / $39.99 display until
+            // StoreKit returns live products (e.g. before ASC setup).
+            products = []
+        }
+    }
+
+    func refreshEntitlements() async {
+        var entitled = false
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let transaction) = result,
+               transaction.productID == Self.monthlyId || transaction.productID == Self.yearlyId,
+               transaction.revocationDate == nil {
+                entitled = true
+            }
+        }
+        isPro = entitled
+    }
+
+    func purchase(_ product: Product) async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let result = try await product.purchase()
+            switch result {
+            case .success(let verification):
+                if case .verified(let transaction) = verification {
+                    await transaction.finish()
+                    await refreshEntitlements()
+                }
+            case .userCancelled, .pending:
+                break
+            @unknown default:
+                break
+            }
+        } catch {
+            errorMessage = "Purchase could not be completed. Please try again."
+        }
+    }
+
+    func restore() async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try await StoreKit.AppStore.sync()
+            await refreshEntitlements()
+            if !isPro {
+                errorMessage = "No active Pro subscription was found for this Apple ID."
+            }
+        } catch {
+            errorMessage = "Restore could not be completed. Please try again."
+        }
+    }
+}

@@ -1,0 +1,117 @@
+import StoreKit
+import SwiftUI
+
+struct PaywallView: View {
+    @EnvironmentObject var store: LightStore
+    @Environment(\.dismiss) var dismiss
+    @State private var selectedYearly = true
+
+    private var monetization: Monetization { store.monetization }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack {
+                    Wordmark()
+                    Spacer()
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title2)
+                            .foregroundStyle(Theme.muted)
+                    }
+                }
+                Text("Daily Light Bible Pro")
+                    .font(.display(30))
+                    .foregroundStyle(Theme.ink)
+                Text("The full prayer, meditation, sleep story, and course library — plus every reading plan, the audio Bible, all worship playlists, unlimited notes and highlights, and verse image sharing.")
+                    .foregroundStyle(Theme.muted)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    benefit("Full guided prayer & meditation library")
+                    benefit("Sleep stories and calming meditations")
+                    benefit("All reading plans and short courses")
+                    benefit("Audio Bible and all worship playlists")
+                    benefit("Unlimited notes and highlights")
+                    benefit("Verse image sharing")
+                }
+
+                planRow(yearly: true,
+                        title: "Yearly",
+                        price: monetization.yearly?.displayPrice ?? "$39.99",
+                        detail: "per year · about $3.33/month · best value")
+                planRow(yearly: false,
+                        title: "Monthly",
+                        price: monetization.monthly?.displayPrice ?? "$6.99",
+                        detail: "per month")
+
+                PrimaryButton(title: monetization.isLoading ? "Please wait…" : "Start 3-day free trial") {
+                    Task {
+                        if let product = selectedYearly ? monetization.yearly : monetization.monthly {
+                            await monetization.purchase(product)
+                            if monetization.isPro { dismiss() }
+                        } else {
+                            monetization.errorMessage = "Subscriptions are not available yet. Please try again later."
+                        }
+                    }
+                }
+                .disabled(monetization.isLoading)
+
+                Text("3 days free, then \(selectedYearly ? (monetization.yearly?.displayPrice ?? "$39.99") + "/year" : (monetization.monthly?.displayPrice ?? "$6.99") + "/month") unless cancelled. Payment is charged to your Apple ID when the trial ends. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in Settings → Apple ID → Subscriptions.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+
+                HStack(spacing: 24) {
+                    Button("Restore purchases") {
+                        Task {
+                            await monetization.restore()
+                            if monetization.isPro { dismiss() }
+                        }
+                    }
+                    Link("Privacy Policy", destination: URL(string: "https://example.com/daily-light-bible/privacy")!)
+                    Link("Terms", destination: URL(string: "https://example.com/daily-light-bible/terms")!)
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.gold)
+            }
+            .padding(24)
+        }
+        .background(Theme.bg)
+        .alert("Daily Light Bible Pro",
+               isPresented: Binding(get: { monetization.errorMessage != nil },
+                                     set: { if !$0 { monetization.errorMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(monetization.errorMessage ?? "")
+        }
+        .task { await monetization.loadProducts() }
+    }
+
+    private func benefit(_ text: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(Theme.gold)
+            Text(text).foregroundStyle(Theme.ink)
+        }
+    }
+
+    private func planRow(yearly: Bool, title: String, price: String, detail: String) -> some View {
+        Button { selectedYearly = yearly } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline).foregroundStyle(Theme.ink)
+                    Text(detail).font(.footnote).foregroundStyle(Theme.muted)
+                }
+                Spacer()
+                Text(price).font(.display(20)).foregroundStyle(Theme.ink)
+                Image(systemName: selectedYearly == yearly ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(Theme.gold)
+            }
+            .padding(16)
+            .background(Theme.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16)
+                .stroke(selectedYearly == yearly ? Theme.gold : Theme.line, lineWidth: selectedYearly == yearly ? 2 : 1))
+        }
+        .buttonStyle(.plain)
+    }
+}

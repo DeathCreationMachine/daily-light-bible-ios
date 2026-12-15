@@ -1,0 +1,449 @@
+import SwiftUI
+
+struct BibleView: View {
+    @EnvironmentObject var store: LightStore
+    @State private var query = ""
+    @State private var hits: [SearchHit] = []
+    @State private var searching = false
+    @State private var path: [VerseRef] = []
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            List {
+                Section {
+                    NavigationLink {
+                        SavedView(path: $path).environmentObject(store)
+                    } label: {
+                        Label("Saved — bookmarks, highlights, notes", systemImage: "bookmark")
+                    }
+                    if let last = store.lastRead {
+                        Button {
+                            path = [VerseRef(bookId: last.bookId, chapter: last.chapter, verse: 1)]
+                        } label: {
+                            Label("Continue: \(BibleData.shared.book(last.bookId)?.name ?? last.bookId) \(last.chapter)",
+                                  systemImage: "arrow.uturn.forward")
+                        }
+                    }
+                }
+                if searching {
+                    Section("Search results") {
+                        if hits.isEmpty {
+                            Text("No verses found. Try at least 3 letters.")
+                                .foregroundStyle(Theme.muted)
+                        }
+                        ForEach(hits) { hit in
+                            Button { path = [hit.ref] } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(BibleData.shared.refLabel(hit.ref))
+                                        .font(.footnote.weight(.semibold))
+                                        .foregroundStyle(Theme.gold)
+                                    Text(hit.text)
+                                        .font(.scripture(16))
+                                        .foregroundStyle(Theme.ink)
+                                        .lineLimit(3)
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    bookSection(title: "Old Testament", testament: "OT")
+                    bookSection(title: "New Testament", testament: "NT")
+                }
+            }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Theme.bg)
+            .navigationTitle("Bible")
+            .searchable(text: $query, prompt: "Search verses — try “mercy”")
+            .onSubmit(of: .search) { runSearch() }
+            .onChange(of: query) { _, value in
+                if value.isEmpty { searching = false; hits = [] }
+            }
+            .navigationDestination(for: VerseRef.self) { ref in
+                ReaderView(initialRef: ref).environmentObject(store)
+            }
+        }
+    }
+
+    private func runSearch() {
+        searching = true
+        let q = query
+        Task.detached(priority: .userInitiated) {
+            let results = BibleData.shared.search(q)
+            await MainActor.run { hits = results }
+        }
+    }
+
+    private func bookSection(title: String, testament: String) -> some View {
+        Section(title) {
+            ForEach(BibleData.shared.books.filter { $0.testament == testament }) { book in
+                NavigationLink {
+                    ChapterGridView(book: book, path: $path).environmentObject(store)
+                } label: {
+                    HStack {
+                        Text(book.name).foregroundStyle(Theme.ink)
+                        Spacer()
+                        Text("\(book.chapters.count) chapters")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct ChapterGridView: View {
+    @EnvironmentObject var store: LightStore
+    let book: BibleBook
+    @Binding var path: [VerseRef]
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 10)], spacing: 10) {
+                ForEach(1...book.chapters.count, id: \.self) { chapter in
+                    Button {
+                        path = [VerseRef(bookId: book.id, chapter: chapter, verse: 1)]
+                    } label: {
+                        Text("\(chapter)")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Theme.surface)
+                            .foregroundStyle(Theme.ink)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line, lineWidth: 1))
+                    }
+                }
+            }
+            .padding(20)
+        }
+        .background(Theme.bg)
+        .navigationTitle(book.name)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct ReaderView: View {
+    @EnvironmentObject var store: LightStore
+    let initialRef: VerseRef
+    var showsCloseButton = false
+    @Environment(\.dismiss) var dismiss
+    @State private var bookId: String
+    @State private var chapter: Int
+    @State private var selectedVerse: VerseRef?
+    @State private var showPaywall = false
+
+    init(initialRef: VerseRef) {
+        self.initialRef = initialRef
+        _bookId = State(initialValue: initialRef.bookId)
+        _chapter = State(initialValue: initialRef.chapter)
+    }
+
+    private var book: BibleBook? { BibleData.shared.book(bookId) }
+    private var verses: [String] { BibleData.shared.chapterVerses(bookId: bookId, chapter: chapter) }
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    header
+                    ForEach(Array(verses.enumerated()), id: \.offset) { index, text in
+                        verseRow(number: index + 1, text: text)
+                            .id(index + 1)
+                    }
+                    chapterNav
+                }
+                .padding(20)
+            }
+            .onAppear {
+                store.lastRead = VerseRef(bookId: bookId, chapter: chapter, verse: initialRef.verse)
+                if initialRef.verse > 1 {
+                    proxy.scrollTo(initialRef.verse, anchor: .center)
+                }
+            }
+        }
+        .background(Theme.bg)
+        .navigationTitle("\(book?.name ?? bookId) \(chapter)")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if showsCloseButton {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+            }
+        }
+        .sheet(item: $selectedVerse) { ref in
+            VerseActionsView(ref: ref).environmentObject(store)
+        }
+        .sheet(isPresented: $showPaywall) {
+            PaywallView().environmentObject(store)
+        }
+    }
+
+    private var header: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(book?.name ?? bookId) \(chapter)")
+                    .font(.display(26))
+                    .foregroundStyle(Theme.ink)
+                Text(BibleData.shared.translation)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+            }
+            Spacer()
+            Button {
+                if store.isPro {
+                    if store.audio.isSpeaking {
+                        store.audio.stopSpeaking()
+                    } else {
+                        store.audio.speak(verses.joined(separator: " "))
+                        store.recordActivity()
+                    }
+                } else {
+                    showPaywall = true
+                }
+            } label: {
+                VStack(spacing: 2) {
+                    Image(systemName: store.audio.isSpeaking ? "stop.circle.fill" : "play.circle.fill")
+                        .font(.title2)
+                    Text(store.isPro ? "Listen" : "Audio · Pro")
+                        .font(.caption2)
+                }
+                .foregroundStyle(Theme.gold)
+            }
+        }
+    }
+
+    private func verseRow(number: Int, text: String) -> some View {
+        let ref = VerseRef(bookId: bookId, chapter: chapter, verse: number)
+        let highlight = store.highlights[ref.key]
+        return Button { selectedVerse = ref } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Text("\(number)")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Theme.gold)
+                    .frame(width: 28, alignment: .trailing)
+                Text(text.isEmpty ? "—" : text)
+                    .font(.scripture(store.textSize))
+                    .lineSpacing(store.lineSpacing)
+                    .foregroundStyle(Theme.ink)
+                    .multilineTextAlignment(.leading)
+                Spacer()
+                if store.bookmarks.contains(ref.key) {
+                    Image(systemName: "bookmark.fill")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.gold)
+                }
+            }
+            .padding(.vertical, 4)
+            .padding(.horizontal, 8)
+            .background(highlight.map { Highlights.color(for: $0) } ?? Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var chapterNav: some View {
+        HStack {
+            Button {
+                if chapter > 1 { chapter -= 1 }
+                store.lastRead = VerseRef(bookId: bookId, chapter: chapter, verse: 1)
+            } label: {
+                Label("Previous", systemImage: "chevron.left")
+            }
+            .disabled(chapter <= 1)
+            Spacer()
+            Button {
+                if chapter < (book?.chapters.count ?? 1) { chapter += 1 }
+                store.lastRead = VerseRef(bookId: bookId, chapter: chapter, verse: 1)
+                store.recordActivity()
+            } label: {
+                Label("Next", systemImage: "chevron.right")
+            }
+            .disabled(chapter >= (book?.chapters.count ?? 1))
+        }
+        .foregroundStyle(Theme.gold)
+        .padding(.top, 8)
+    }
+}
+
+struct VerseActionsView: View {
+    @EnvironmentObject var store: LightStore
+    @Environment(\.dismiss) var dismiss
+    let ref: VerseRef
+    @State private var noteText = ""
+    @State private var showPaywall = false
+    @State private var limitMessage: String?
+    @State private var imageURL: URL?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    Card { VerseTextView(ref: ref, size: store.textSize + 1) }
+
+                    SectionTitle(text: "Highlight")
+                    HStack(spacing: 12) {
+                        ForEach(Highlights.all) { color in
+                            Button {
+                                if !store.setHighlight(ref, colorId: color.id) {
+                                    limitMessage = "Free plan includes \(freeLimit) highlights. Pro makes them unlimited."
+                                }
+                            } label: {
+                                Circle()
+                                    .fill(color.color)
+                                    .frame(width: 38, height: 38)
+                                    .overlay(Circle().stroke(
+                                        store.highlights[ref.key] == color.id ? Theme.gold : Theme.line,
+                                        lineWidth: store.highlights[ref.key] == color.id ? 3 : 1))
+                            }
+                            .accessibilityLabel(color.label)
+                        }
+                        Button("Clear") { store.setHighlight(ref, colorId: nil) }
+                            .foregroundStyle(Theme.muted)
+                    }
+
+                    HStack(spacing: 20) {
+                        Button {
+                            store.toggleBookmark(ref)
+                        } label: {
+                            Label(store.bookmarks.contains(ref.key) ? "Bookmarked" : "Bookmark",
+                                  systemImage: store.bookmarks.contains(ref.key) ? "bookmark.fill" : "bookmark")
+                        }
+                        Button {
+                            UIPasteboard.general.string =
+                                "\(BibleData.shared.verseText(ref)) — \(BibleData.shared.refLabel(ref))"
+                        } label: {
+                            Label("Copy", systemImage: "doc.on.doc")
+                        }
+                        ShareLink(item: "\(BibleData.shared.verseText(ref)) — \(BibleData.shared.refLabel(ref))") {
+                            Label("Share", systemImage: "square.and.arrow.up")
+                        }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.gold)
+
+                    if store.isPro {
+                        if let imageURL {
+                            ShareLink(item: imageURL) {
+                                Label("Share verse image", systemImage: "photo")
+                                    .font(.subheadline.weight(.semibold))
+                            }
+                            .foregroundStyle(Theme.gold)
+                        } else {
+                            Button {
+                                imageURL = renderVerseImage(ref)
+                            } label: {
+                                Label("Create verse image", systemImage: "photo")
+                                    .font(.subheadline.weight(.semibold))
+                            }
+                            .foregroundStyle(Theme.gold)
+                        }
+                    } else {
+                        Button {
+                            showPaywall = true
+                        } label: {
+                            Label("Verse image sharing · Pro", systemImage: "photo")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                        .foregroundStyle(Theme.gold)
+                    }
+
+                    SectionTitle(text: "Personal note")
+                    TextEditor(text: $noteText)
+                        .frame(minHeight: 90)
+                        .padding(8)
+                        .background(Theme.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line, lineWidth: 1))
+                    PrimaryButton(title: "Save note") {
+                        if store.addNote(ref: ref, text: noteText) {
+                            dismiss()
+                        } else {
+                            limitMessage = "Free plan includes \(freeLimit) notes. Pro makes them unlimited."
+                        }
+                    }
+                    .disabled(noteText.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                .padding(20)
+            }
+            .background(Theme.bg)
+            .navigationTitle(BibleData.shared.refLabel(ref))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+            }
+            .sheet(isPresented: $showPaywall) {
+                PaywallView().environmentObject(store)
+            }
+            .alert("Free limit reached",
+                   isPresented: Binding(get: { limitMessage != nil },
+                                         set: { if !$0 { limitMessage = nil } })) {
+                Button("See Pro") { showPaywall = true }
+                Button("Not now", role: .cancel) {}
+            } message: {
+                Text(limitMessage ?? "")
+            }
+        }
+    }
+}
+
+struct SavedView: View {
+    @EnvironmentObject var store: LightStore
+    @Binding var path: [VerseRef]
+
+    var body: some View {
+        List {
+            Section("Bookmarks") {
+                if store.bookmarks.isEmpty {
+                    Text("Tap any verse to bookmark it.").foregroundStyle(Theme.muted)
+                }
+                ForEach(store.bookmarks.sorted(), id: \.self) { key in
+                    savedRow(ref: VerseRef.parse(key))
+                }
+            }
+            Section("Highlights") {
+                if store.highlights.isEmpty {
+                    Text("Highlights you add will appear here.").foregroundStyle(Theme.muted)
+                }
+                ForEach(store.highlights.keys.sorted(), id: \.self) { key in
+                    savedRow(ref: VerseRef.parse(key))
+                }
+            }
+            Section("Notes") {
+                if store.notes.isEmpty {
+                    Text("Your verse notes will appear here.").foregroundStyle(Theme.muted)
+                }
+                ForEach(store.notes) { note in
+                    VStack(alignment: .leading, spacing: 4) {
+                        savedRow(ref: note.ref)
+                        Text(note.text).font(.footnote).foregroundStyle(Theme.muted)
+                    }
+                    .swipeActions {
+                        Button("Delete", role: .destructive) { store.deleteNote(note) }
+                    }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Theme.bg)
+        .navigationTitle("Saved")
+    }
+
+    private func savedRow(ref: VerseRef) -> some View {
+        Button { path = [ref] } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(BibleData.shared.refLabel(ref))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.gold)
+                Text(BibleData.shared.verseText(ref))
+                    .font(.scripture(16))
+                    .foregroundStyle(Theme.ink)
+                    .lineLimit(2)
+            }
+        }
+    }
+}
