@@ -1,0 +1,342 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1C5F049DC7224D5FF34BC286 /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACC45D06634D33A167B97451 /* Audio.swift */; };
+		442338472F6A805CCBC9354D /* BibleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A03459F2FAB7F7DCFDFEC53 /* BibleData.swift */; };
+		28280D0771409B705472232D /* BibleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DA66E95FD0E3578798D028E /* BibleView.swift */; };
+		DB5B01DF9A853F8481FF72AE /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BAEE6CE767C67ECAE633F0A /* Components.swift */; };
+		BBFA645211E65789A8EC6655 /* Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43FE978F5A42BDDA62A6F95E /* Content.swift */; };
+		8595E77C2A6732CB66A460B4 /* DailyLightBibleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A159B9440FF1FBF590F138 /* DailyLightBibleApp.swift */; };
+		CB55AA385222D7BC4A24DBC1 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70461A955C074F62C376EEC /* LibraryView.swift */; };
+		9CE47A6F8193398377055057 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BF83AEDD685F19F06BA57B1 /* Models.swift */; };
+		A7203EF39E1355755AD7272C /* Monetization.swift in Sources */ = {isa = PBXBuildFile; fileRef = D66CB642CCC4A8AFD8564FF2 /* Monetization.swift */; };
+		A8B8DD6A52351A35D3124E45 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D94EF592AB53199953116B7 /* MoreView.swift */; };
+		2A53102ECCBEB92912FA909C /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E26D543CEB6A0E332E6431A /* Notifications.swift */; };
+		7E44761567A803904F6808A6 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3DDCACB2E6044EE0B31B851 /* OnboardingView.swift */; };
+		1A3C2C2ED4766DC73CDE2252 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2413E2EA10AE56B00E9C180 /* PaywallView.swift */; };
+		9B28430B2F259550483BB07D /* Plans.swift in Sources */ = {isa = PBXBuildFile; fileRef = 090885DF28B58154F86D4DC8 /* Plans.swift */; };
+		EA2D2EEA95C463E93F685D53 /* PrayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00E56DF984EEB1B48B81765C /* PrayView.swift */; };
+		7A276EB7B0F43838C9B49070 /* SessionPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42FCE964ED15B40DEA20F686 /* SessionPlayerView.swift */; };
+		3B41201C4E5DA2D732E33D38 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46DBEFE001ED00E94C406954 /* Store.swift */; };
+		B3949ECBD019E2165FDD987C /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3EA6882C66AC2C83F53E2C /* Theme.swift */; };
+		DB4DDFFEB9411ACFF18691DD /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 402F46A5730D20AFD7D23270 /* TodayView.swift */; };
+		7A8064423CDD91E64487BB36 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D6AD7CD0191FBD952665EA7C /* Assets.xcassets */; };
+		A4C3C3C81C4D9E3697845D03 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 69558EC3234EB68763A73266 /* PrivacyInfo.xcprivacy */; };
+		B3F1F5C84D920A955AEFDEC9 /* bible.json in Resources */ = {isa = PBXBuildFile; fileRef = B63A5BBBB35957659B0172A3 /* bible.json */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		ACC45D06634D33A167B97451 /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
+		9A03459F2FAB7F7DCFDFEC53 /* BibleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleData.swift; sourceTree = "<group>"; };
+		6DA66E95FD0E3578798D028E /* BibleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleView.swift; sourceTree = "<group>"; };
+		2BAEE6CE767C67ECAE633F0A /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		43FE978F5A42BDDA62A6F95E /* Content.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Content.swift; sourceTree = "<group>"; };
+		83A159B9440FF1FBF590F138 /* DailyLightBibleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyLightBibleApp.swift; sourceTree = "<group>"; };
+		E70461A955C074F62C376EEC /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		4BF83AEDD685F19F06BA57B1 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		D66CB642CCC4A8AFD8564FF2 /* Monetization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Monetization.swift; sourceTree = "<group>"; };
+		2D94EF592AB53199953116B7 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
+		9E26D543CEB6A0E332E6431A /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
+		B3DDCACB2E6044EE0B31B851 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		F2413E2EA10AE56B00E9C180 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
+		090885DF28B58154F86D4DC8 /* Plans.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Plans.swift; sourceTree = "<group>"; };
+		00E56DF984EEB1B48B81765C /* PrayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayView.swift; sourceTree = "<group>"; };
+		42FCE964ED15B40DEA20F686 /* SessionPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPlayerView.swift; sourceTree = "<group>"; };
+		46DBEFE001ED00E94C406954 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		0B3EA6882C66AC2C83F53E2C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		402F46A5730D20AFD7D23270 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		D6AD7CD0191FBD952665EA7C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		69558EC3234EB68763A73266 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B63A5BBBB35957659B0172A3 /* bible.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = bible.json; sourceTree = "<group>"; };
+		9A5FF0D830FE0FD5571D846D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CF72796D469229817CCF58E9 /* DailyLightBible.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DailyLightBible.entitlements; sourceTree = "<group>"; };
+		DFDE10DE232D14B9B7870C99 /* DailyLightBible.storekit */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = DailyLightBible.storekit; sourceTree = "<group>"; };
+		C4348C55A416731DE0FA9047 /* DailyLightBible.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DailyLightBible.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BE4B2482C07EF017989A47D5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		60758ED258AEFED12E241234 = {
+			isa = PBXGroup;
+			children = (
+				7FECBD21CBFFCAB09E26F02C /* DailyLightBible */,
+				DFDE10DE232D14B9B7870C99 /* DailyLightBible.storekit */,
+				A0BF16550C8DB31B2AAB072C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7FECBD21CBFFCAB09E26F02C /* DailyLightBible */ = {
+			isa = PBXGroup;
+			children = (
+				ACC45D06634D33A167B97451 /* Audio.swift */,
+				9A03459F2FAB7F7DCFDFEC53 /* BibleData.swift */,
+				6DA66E95FD0E3578798D028E /* BibleView.swift */,
+				2BAEE6CE767C67ECAE633F0A /* Components.swift */,
+				43FE978F5A42BDDA62A6F95E /* Content.swift */,
+				83A159B9440FF1FBF590F138 /* DailyLightBibleApp.swift */,
+				E70461A955C074F62C376EEC /* LibraryView.swift */,
+				4BF83AEDD685F19F06BA57B1 /* Models.swift */,
+				D66CB642CCC4A8AFD8564FF2 /* Monetization.swift */,
+				2D94EF592AB53199953116B7 /* MoreView.swift */,
+				9E26D543CEB6A0E332E6431A /* Notifications.swift */,
+				B3DDCACB2E6044EE0B31B851 /* OnboardingView.swift */,
+				F2413E2EA10AE56B00E9C180 /* PaywallView.swift */,
+				090885DF28B58154F86D4DC8 /* Plans.swift */,
+				00E56DF984EEB1B48B81765C /* PrayView.swift */,
+				42FCE964ED15B40DEA20F686 /* SessionPlayerView.swift */,
+				46DBEFE001ED00E94C406954 /* Store.swift */,
+				0B3EA6882C66AC2C83F53E2C /* Theme.swift */,
+				402F46A5730D20AFD7D23270 /* TodayView.swift */,
+				D6AD7CD0191FBD952665EA7C /* Assets.xcassets */,
+				69558EC3234EB68763A73266 /* PrivacyInfo.xcprivacy */,
+				B63A5BBBB35957659B0172A3 /* bible.json */,
+				9A5FF0D830FE0FD5571D846D /* Info.plist */,
+				CF72796D469229817CCF58E9 /* DailyLightBible.entitlements */,
+			);
+			path = DailyLightBible;
+			sourceTree = "<group>";
+		};
+		A0BF16550C8DB31B2AAB072C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C4348C55A416731DE0FA9047 /* DailyLightBible.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		ACF77B1D12BD4F3E5313892B /* DailyLightBible */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8B15A2425B52FC0F9C9DEF00 /* Build configuration list for PBXNativeTarget "DailyLightBible" */;
+			buildPhases = (
+				27FA6DCFB49ABD570152739C /* Sources */,
+				BE4B2482C07EF017989A47D5 /* Frameworks */,
+				6AA21D765B5FA6DF6A5C70B5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DailyLightBible;
+			productName = DailyLightBible;
+			productReference = C4348C55A416731DE0FA9047 /* DailyLightBible.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		34ADEC1664B0E2032EC5B592 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					ACF77B1D12BD4F3E5313892B = {
+						CreatedOnToolsVersion = 15.0;
+						SystemCapabilities = {
+							com.apple.Push = {
+								enabled = 1;
+							};
+							com.apple.SignInWithApple = {
+								enabled = 1;
+							};
+						};
+					};
+				};
+			};
+			buildConfigurationList = 005D07A2505DA73A3111E316 /* Build configuration list for PBXProject "DailyLightBible" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 60758ED258AEFED12E241234;
+			productRefGroup = A0BF16550C8DB31B2AAB072C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				ACF77B1D12BD4F3E5313892B /* DailyLightBible */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		27FA6DCFB49ABD570152739C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C5F049DC7224D5FF34BC286 /* Audio.swift in Sources */,
+				442338472F6A805CCBC9354D /* BibleData.swift in Sources */,
+				28280D0771409B705472232D /* BibleView.swift in Sources */,
+				DB5B01DF9A853F8481FF72AE /* Components.swift in Sources */,
+				BBFA645211E65789A8EC6655 /* Content.swift in Sources */,
+				8595E77C2A6732CB66A460B4 /* DailyLightBibleApp.swift in Sources */,
+				CB55AA385222D7BC4A24DBC1 /* LibraryView.swift in Sources */,
+				9CE47A6F8193398377055057 /* Models.swift in Sources */,
+				A7203EF39E1355755AD7272C /* Monetization.swift in Sources */,
+				A8B8DD6A52351A35D3124E45 /* MoreView.swift in Sources */,
+				2A53102ECCBEB92912FA909C /* Notifications.swift in Sources */,
+				7E44761567A803904F6808A6 /* OnboardingView.swift in Sources */,
+				1A3C2C2ED4766DC73CDE2252 /* PaywallView.swift in Sources */,
+				9B28430B2F259550483BB07D /* Plans.swift in Sources */,
+				EA2D2EEA95C463E93F685D53 /* PrayView.swift in Sources */,
+				7A276EB7B0F43838C9B49070 /* SessionPlayerView.swift in Sources */,
+				3B41201C4E5DA2D732E33D38 /* Store.swift in Sources */,
+				B3949ECBD019E2165FDD987C /* Theme.swift in Sources */,
+				DB4DDFFEB9411ACFF18691DD /* TodayView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6AA21D765B5FA6DF6A5C70B5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A8064423CDD91E64487BB36 /* Assets.xcassets in Resources */,
+				A4C3C3C81C4D9E3697845D03 /* PrivacyInfo.xcprivacy in Resources */,
+				B3F1F5C84D920A955AEFDEC9 /* bible.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		107F7507C46E462191CF1930 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		70C967AD26FCA42498C8226E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		5A50B3084F778342AD02C1E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DailyLightBible/DailyLightBible.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DailyLightBible/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.abdulrahman.dailylightbible;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		67C5B814B76E8C9AB38FDEAF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DailyLightBible/DailyLightBible.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DailyLightBible/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.abdulrahman.dailylightbible;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		005D07A2505DA73A3111E316 /* Build configuration list for PBXProject "DailyLightBible" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				107F7507C46E462191CF1930 /* Debug */,
+				70C967AD26FCA42498C8226E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8B15A2425B52FC0F9C9DEF00 /* Build configuration list for PBXNativeTarget "DailyLightBible" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A50B3084F778342AD02C1E7 /* Debug */,
+				67C5B814B76E8C9AB38FDEAF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 34ADEC1664B0E2032EC5B592 /* Project object */;
+}
