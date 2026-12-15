@@ -60,7 +60,8 @@ gradients/glow/glass.
 
 ## Deferred (documented, not faked)
 
-- Recorded narration/music + offline downloads (placeholder audio/TTS now).
+- Recorded music + offline downloads (placeholder music/TTS for sessions now;
+  Audio Bible already uses real human narration, streamed).
 - Background nature/music mixer; 2-minute session length.
 - Unified cross-library search; seasonal series (Pray.com).
 - Live cloud sync backend (queue + provider interface only).

@@ -28,11 +28,17 @@ bundle `com.abdulrahman.dailylightbible`.
 - Create the app record (name per §1, bundle ID above, SKU e.g.
   `dailylightbible001`, primary language English).
 - **Subscriptions:** create group "Daily Light Bible Pro" with:
-  - `com.abdulrahman.dailylightbible.pro.monthly` — $6.99/month
+  - `com.abdulrahman.dailylightbible.pro.monthly` — $5.99/month
   - `com.abdulrahman.dailylightbible.pro.yearly` — $39.99/year
   - Add a **3-day free-trial introductory offer** to both products
     (new subscribers). The app's paywall terms assume this configuration.
   - Localised display names/descriptions, review screenshot of the paywall.
+- **Support tip:** create `com.abdulrahman.dailylightbible.support.blessing`
+  as a **consumable** in-app purchase, $9.99, display name
+  "Bless the Developer". Repeatable, unlocks nothing; frame it as a tip for
+  the developer, never as a charitable donation (App Store guideline 3.2.2).
+  Note: monthly price changed to $5.99 — update the existing monthly
+  subscription price in ASC to match before release.
 - **Privacy labels:** Data Not Collected (current build: local storage,
   optional Sign in with Apple identifier, Apple-processed purchases).
   Revisit if/when cloud sync goes live. Privacy manifest is
@@ -57,12 +63,17 @@ bundle `com.abdulrahman.dailylightbible`.
   it in ASC first, or adjust `beta_groups`).
 
 ## 5. Before App Store submission (blockers)
-- [ ] Replace placeholder audio (SoundHelix samples + TTS narration) with
-      licensed/original recordings; update `DailyLightBible/Content.swift`.
+- [ ] Replace placeholder worship/session audio (SoundHelix samples + TTS)
+      with licensed/original recordings; update `DailyLightBible/Content.swift`.
+      (Audio Bible already streams real human narration: WEB read by
+      Winfred W. Henson, public domain via eBible.org; earlier WEB edition,
+      so a few words may differ from on-screen text; streaming needs
+      internet, offline download is future work.)
 - [ ] Decide cloud sync: wire iCloud/CloudKit or Supabase provider behind
       `SyncProvider` in `DailyLightBible/Store.swift`, or remove sync from store description.
 - [ ] Host privacy/terms URLs; update in-app copies if text changes.
-- [ ] Test IAP in sandbox: purchase, trial, restore, manage, expiry.
+- [ ] Test IAP in sandbox: purchase, trial, restore, manage, expiry, and
+      the $9.99 Bless the Developer tip (repeatable, grants nothing).
 - [ ] Test Sign in with Apple + guest flow; notifications morning/evening.
 - [ ] Screenshots per STORE_LISTING.md; final icon check.
 - [ ] Confirm store name vs in-app branding consistency (§1).

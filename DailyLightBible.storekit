@@ -1,7 +1,23 @@
 {
   "identifier": "DAILYLIGHTBIBLE01",
   "nonRenewingSubscriptions": [],
-  "products": [],
+  "products": [
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "DLBSUPPORTBLESSING",
+      "localizations": [
+        {
+          "description": "A one-time tip to support the developer of Daily Light Bible. Unlocks no features \u2014 just a blessing back. God bless you!",
+          "displayName": "Bless the Developer",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.abdulrahman.dailylightbible.support.blessing",
+      "referenceName": "Bless the Developer",
+      "type": "Consumable"
+    }
+  ],
   "settings": {
     "_failTransactionsEnabled": false,
     "_storeKitErrors": []
@@ -14,7 +30,7 @@
         {
           "adHocOffers": [],
           "codeOffers": [],
-          "displayPrice": "6.99",
+          "displayPrice": "5.99",
           "familyShareable": false,
           "groupNumber": 1,
           "internalID": "DLBSUBMONTHLY",
@@ -26,7 +42,7 @@
           },
           "localizations": [
             {
-              "description": "Full prayer, sleep, course library, all plans, audio Bible. 3-day free trial, renews monthly, cancel anytime.",
+              "description": "Full prayer, sleep, course library, all plans, human-voice Audio Bible. 3-day free trial, renews monthly, cancel anytime.",
               "displayName": "Pro Monthly",
               "locale": "en_US"
             }
@@ -53,7 +69,7 @@
           },
           "localizations": [
             {
-              "description": "Full prayer, sleep, course library, all plans, audio Bible. 3-day free trial, renews yearly, cancel anytime.",
+              "description": "Full prayer, sleep, course library, all plans, human-voice Audio Bible. 3-day free trial, renews yearly, cancel anytime.",
               "displayName": "Pro Yearly",
               "locale": "en_US"
             }

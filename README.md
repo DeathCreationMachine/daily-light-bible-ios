@@ -21,7 +21,7 @@ bundled Bible text were carried over unchanged.
   (66 books / 1,189 chapters / 31,103 verses, `DailyLightBible/bible.json`),
   whole-Bible verse search, tap-a-verse actions (5 highlight colors, notes,
   bookmark, copy, share; Pro verse-image sharing via ImageRenderer), saved
-  library, Pro audio Bible (text-to-speech).
+  library, Pro human-voice Audio Bible (real narration, see below).
 - **Pray**: 20 guided prayer/meditation/sleep sessions at 5/10/15 minutes
   with topic browsing, background-music toggle, sleep timer, post-session
   journal prompt; prayer journal with categories and answered toggle.
@@ -38,26 +38,39 @@ bundled Bible text were carried over unchanged.
 Free: Bible, daily verse, daily devotional, core journal, rotating limited
 sessions/playlists/sleep content, 1 reading plan, 50 notes / 50 highlights.
 
-Pro ($6.99/month or $39.99/year, StoreKit 2, 3-day free trial via App Store
+Pro ($5.99/month or $39.99/year, StoreKit 2, 3-day free trial via App Store
 Connect introductory offer, restore purchases): full prayer/meditation/
-sleep/course library, all reading plans, audio Bible, all worship playlists,
+sleep/course library, all reading plans, human-voice Audio Bible, all
+worship playlists,
 unlimited notes/highlights, verse image sharing. Product IDs:
 `com.abdulrahman.dailylightbible.pro.monthly` / `.pro.yearly`.
+
+**Bless the Developer**: a one-time $9.99 consumable tip
+(`com.abdulrahman.dailylightbible.support.blessing`, repeatable, unlocks
+nothing), shown in More and on the paywall. It is a tip for the developer,
+not a charitable donation.
 `DailyLightBible.storekit` is included for local testing; a dev-only Pro
 toggle exists behind `#if DEBUG`.
 
 ## Honest limits (before App Store release)
 
-- **Audio is placeholder**: worship playlists stream SoundHelix sample MP3s;
-  devotionals, sessions, and the audio Bible use on-device text-to-speech.
+- **Audio Bible is real human narration**: the Pro Audio Bible streams the
+  public-domain World English Bible read by Winfred W. Henson (via
+  eBible.org), one MP3 per chapter; if a stream fails it falls back to
+  on-device text-to-speech. Streaming needs internet (offline download is
+  future work), and the narration is an earlier WEB edition, so a few words
+  may differ from the on-screen text.
+- **Other audio is placeholder**: worship playlists stream SoundHelix sample
+  MP3s; devotionals and sessions use on-device text-to-speech.
   Licensed/original recordings must replace these (marked in
   `DailyLightBible/Content.swift` and `Audio.swift`).
 - **Cloud sync is not live**: a local-first sync queue + `SyncProvider`
   protocol exist in `Store.swift`; no backend is wired. Do not advertise
   sync until iCloud/CloudKit or Supabase is connected.
-- **IAP needs App Store Connect**: subscription group, both products, and
-  the 3-day introductory offer must be created (PUBLISHING.md); paywall
-  falls back to $6.99/$39.99 display until StoreKit returns live prices.
+- **IAP needs App Store Connect**: subscription group, both products, the
+  3-day introductory offer, and the $9.99 consumable support tip must be
+  created (PUBLISHING.md); paywall falls back to $5.99/$39.99 display (tip
+  $9.99) until StoreKit returns live prices.
 - **Privacy/terms URLs** in the app are placeholders
   (`example.com/daily-light-bible/...`) — host `docs/` publicly and update.
 

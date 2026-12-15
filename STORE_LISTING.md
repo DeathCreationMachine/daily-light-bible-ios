@@ -48,9 +48,9 @@ worship playlists, and a forgiving streak that rewards showing up.
 **Free forever:** the Bible, daily verse and devotional, prayer journal,
 Bible-in-a-Year, and a rotating selection of prayer, worship, and sleep audio.
 
-**Daily Light Bible Pro** ($6.99/month or $39.99/year, 3-day free trial)
+**Daily Light Bible Pro** ($5.99/month or $39.99/year, 3-day free trial)
 unlocks the full prayer, meditation, sleep, and course library, all reading
-plans, the audio Bible, all playlists, unlimited notes and highlights,
+plans, the human-voice Audio Bible (real narration by Winfred W. Henson, not a robot), all playlists, unlimited notes and highlights,
 cloud sync, and verse image sharing. Subscriptions renew automatically
 unless cancelled at least 24 hours before the end of the trial or current
 period; manage or cancel in your App Store account settings.
@@ -62,8 +62,13 @@ sleep companion, with the full Bible offline.
 ## Review notes for Apple
 - Guest mode: all core features work without an account; Sign in with Apple
   is optional (onboarding step 5, skippable).
-- Subscriptions: one group, monthly/yearly, 3-day introductory free trial.
-  Restore purchases is on the paywall and in Settings.
+- Subscriptions: one group, monthly ($5.99)/yearly ($39.99), 3-day
+  introductory free trial. Restore purchases is on the paywall and in
+  Settings.
+- "Bless the Developer" is a one-time $9.99 consumable tip for the
+  developer (repeatable, unlocks nothing), not a charitable donation.
+- Pro Audio Bible streams the public-domain World English Bible read by
+  Winfred W. Henson (via eBible.org); requires internet.
 - Scripture is the public-domain World English Bible, bundled offline.
 - Devotional/prayer/course copy is original. Audio in this build: see
   README honest limits before submitting (replace placeholder audio first).
