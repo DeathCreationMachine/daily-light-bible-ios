@@ -133,8 +133,9 @@ struct ReaderView: View {
     @State private var selectedVerse: VerseRef?
     @State private var showPaywall = false
 
-    init(initialRef: VerseRef) {
+    init(initialRef: VerseRef, showsCloseButton: Bool = false) {
         self.initialRef = initialRef
+        self.showsCloseButton = showsCloseButton
         _bookId = State(initialValue: initialRef.bookId)
         _chapter = State(initialValue: initialRef.chapter)
     }
