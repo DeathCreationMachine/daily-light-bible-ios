@@ -1,0 +1,75 @@
+{
+  "identifier": "DAILYLIGHTBIBLE01",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "DLBPROGROUP01",
+      "name": "Daily Light Bible Pro",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "6.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "DLBSUBMONTHLY",
+          "introductoryOffer": {
+            "internalID": "DLBSUBMONTHLYINTRO",
+            "numberOfPeriods": 3,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1D"
+          },
+          "localizations": [
+            {
+              "description": "Full prayer, sleep, course library, all plans, audio Bible. 3-day free trial, renews monthly, cancel anytime.",
+              "displayName": "Pro Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.abdulrahman.dailylightbible.pro.monthly",
+          "promotionalOffers": [],
+          "referenceName": "Pro Monthly",
+          "subscriptionGroupID": "DLBPROGROUP01",
+          "subscriptionPeriod": "P1M",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "39.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "DLBSUBYEARLY01",
+          "introductoryOffer": {
+            "internalID": "DLBSUBYEARLY01INTRO",
+            "numberOfPeriods": 3,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1D"
+          },
+          "localizations": [
+            {
+              "description": "Full prayer, sleep, course library, all plans, audio Bible. 3-day free trial, renews yearly, cancel anytime.",
+              "displayName": "Pro Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.abdulrahman.dailylightbible.pro.yearly",
+          "promotionalOffers": [],
+          "referenceName": "Pro Yearly",
+          "subscriptionGroupID": "DLBPROGROUP01",
+          "subscriptionPeriod": "P1Y",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}
