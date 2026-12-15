@@ -60,6 +60,21 @@ check("device family iphone+ipad", 'TARGETED_DEVICE_FAMILY = "1,2"' in pbx)
 check("monthly product id", "com.abdulrahman.dailylightbible.pro.monthly" in all_swift)
 check("yearly product id", "com.abdulrahman.dailylightbible.pro.yearly" in all_swift)
 check("restore purchases", "AppStore.sync" in all_swift)
+check("support tip product id", "com.abdulrahman.dailylightbible.support.blessing" in all_swift)
+check("monthly fallback price 5.99", "$5.99" in all_swift)
+check("no stale monthly price in swift", ("6" + ".99") not in all_swift)
+check("bless the developer UI", "Bless the Developer" in all_swift)
+storekit = json.loads((ROOT / "DailyLightBible.storekit").read_text())
+sk_products = {p["productID"]: p for p in storekit.get("products", [])}
+check("storekit support consumable 9.99",
+      sk_products.get("com.abdulrahman.dailylightbible.support.blessing", {}).get("type") == "Consumable"
+      and sk_products["com.abdulrahman.dailylightbible.support.blessing"]["displayPrice"] == "9.99")
+sk_monthly = [sub for g in storekit["subscriptionGroups"] for sub in g["subscriptions"]
+              if sub["productID"].endswith("pro.monthly")][0]
+check("storekit monthly 5.99", sk_monthly["displayPrice"] == "5.99")
+check("human audio host", "ebible.org/eng-web/audio" in all_swift)
+check("human audio narrator credit", "Winfred W. Henson" in all_swift)
+check("human audio manifest 66 books", all_swift.count("HumanAudioBook(") == 66)
 check("dev pro behind DEBUG", "#if DEBUG" in all_swift)
 ent = plistlib.loads((APP / "DailyLightBible.entitlements").read_bytes())
 check("sign in with apple entitlement", "com.apple.developer.applesignin" in ent)
