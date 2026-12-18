@@ -1,4 +1,3 @@
-import AuthenticationServices
 import SwiftUI
 
 struct OnboardingView: View {
@@ -121,24 +120,10 @@ struct OnboardingView: View {
             Text("Your profile")
                 .font(.display(28))
                 .foregroundStyle(Theme.ink)
-            Text("Sign in with Apple to keep your profile, or continue as a guest — everything works either way, and your data stays on this device.")
+            Text("Sign in with Apple, Google, or email to sync your library across devices — or continue as a guest. Everything works either way.")
                 .foregroundStyle(Theme.muted)
-            SignInWithAppleButton(.signIn) { request in
-                request.requestedScopes = [.fullName, .email]
-            } onCompletion: { result in
-                if case .success(let auth) = result,
-                   let credential = auth.credential as? ASAuthorizationAppleIDCredential {
-                    store.provider = "apple"
-                    store.userEmail = credential.email
-                    if let name = credential.fullName {
-                        store.userName = [name.givenName, name.familyName]
-                            .compactMap { $0 }.joined(separator: " ")
-                    }
-                    finish()
-                }
-            }
-            .frame(height: 50)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            AccountSection()
+                .environmentObject(store)
             Button("Continue as guest") {
                 store.provider = "guest"
                 finish()

@@ -26,6 +26,17 @@
 	<true/>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Daily Light Bible sends your daily verse and prayer reminders at the times you choose.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.397907719436-g592iamfameaku52ngd72roohsr240fk</string>
+			</array>
+		</dict>
+	</array>
+	<key>GIDClientID</key>
+	<string>397907719436-g592iamfameaku52ngd72roohsr240fk.apps.googleusercontent.com</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -36,7 +47,6 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
-		<string>remote-notification</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict>

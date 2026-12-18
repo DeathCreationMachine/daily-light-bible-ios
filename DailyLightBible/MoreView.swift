@@ -1,4 +1,3 @@
-import AuthenticationServices
 import SwiftUI
 
 struct MoreView: View {
@@ -47,34 +46,8 @@ struct MoreView: View {
 
     private var profileSection: some View {
         Section("Profile") {
-            if store.provider == "apple" {
-                LabeledContent("Signed in with Apple",
-                               value: store.userName?.isEmpty == false ? store.userName! : (store.userEmail ?? ""))
-                Button("Sign out") {
-                    store.provider = "guest"
-                    store.userName = nil
-                    store.userEmail = nil
-                }
-            } else {
-                Text("You are browsing as a guest. Everything works, and your data stays on this device.")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.muted)
-                SignInWithAppleButton(.signIn) { request in
-                    request.requestedScopes = [.fullName, .email]
-                } onCompletion: { result in
-                    if case .success(let auth) = result,
-                       let credential = auth.credential as? ASAuthorizationAppleIDCredential {
-                        store.provider = "apple"
-                        store.userEmail = credential.email
-                        if let name = credential.fullName {
-                            store.userName = [name.givenName, name.familyName]
-                                .compactMap { $0 }.joined(separator: " ")
-                        }
-                    }
-                }
-                .frame(height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-            }
+            AccountSection()
+                .environmentObject(store)
             if !store.goals.isEmpty {
                 LabeledContent("Your goals", value: store.goals.joined(separator: ", "))
             }
@@ -180,11 +153,11 @@ struct MoreView: View {
     private var aboutSection: some View {
         Section("About") {
             Link("Privacy Policy",
-                 destination: URL(string: "https://example.com/daily-light-bible/privacy")!)
+                 destination: URL(string: "https://deathcreationmachine.github.io/daily-light-bible/privacy.html")!)
             Link("Terms of Use",
-                 destination: URL(string: "https://example.com/daily-light-bible/terms")!)
-            LabeledContent("Version", value: "1.0.0")
-            Text("Scripture: World English Bible, public domain. Audio Bible: World English Bible read by Winfred W. Henson (public domain, via eBible.org). Devotionals, prayers, and stories are original to Daily Light Bible.")
+                 destination: URL(string: "https://deathcreationmachine.github.io/daily-light-bible/terms.html")!)
+            LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+            Text("Scripture: World English Bible, public domain. Audio Bible: World English Bible read by Winfred W. Henson (public domain, via eBible.org). Worship: historic public-domain hymn recordings via Internet Archive. Devotionals, prayers, and stories are original to Daily Light Bible.")
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
         }

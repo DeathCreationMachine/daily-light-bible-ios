@@ -1,18 +1,10 @@
 import Combine
 import Foundation
 
-/// Cloud sync is a local-first queue + provider protocol only — there is no
-/// live backend yet (iCloud/CloudKit vs Supabase decision documented in
-/// PUBLISHING.md). Do not advertise sync until a provider is wired in.
-protocol SyncProvider {
-    func push(_ ops: [SyncOp]) async throws
-}
-
-struct NoopSyncProvider: SyncProvider {
-    func push(_ ops: [SyncOp]) async throws {}
-}
-
-private struct PersistedState: Codable {
+/// Cloud sync is real: when signed in, AuthManager syncs this state to
+/// the Daily Light backend (PUT/GET /sync, last-write-wins). Guests keep
+/// everything on device only.
+struct PersistedState: Codable {
     var onboarded = false
     var goals: [String] = []
     var userName: String?
@@ -50,6 +42,12 @@ private struct PersistedState: Codable {
 final class LightStore: ObservableObject {
     let monetization = Monetization()
     let audio = AudioManager()
+    let auth = AuthManager()
+    /// Called after local data changes (cloud-sync push hook).
+    var dataChanged: (() -> Void)?
+    /// Set while applying a synced state or account fields so those
+    /// writes don't count as new local changes.
+    var suppressDataChanged = false
     private var cancellables: Set<AnyCancellable> = []
 
     @Published var onboarded = false { didSet { save() } }
@@ -85,7 +83,6 @@ final class LightStore: ObservableObject {
     @Published var syncQueue: [SyncOp] = [] { didSet { save() } }
 
     private var isLoading = true
-    private var syncProvider: SyncProvider = NoopSyncProvider()
 
     var isPro: Bool {
         #if DEBUG
@@ -104,6 +101,10 @@ final class LightStore: ObservableObject {
         audio.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
+        auth.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        auth.attach(store: self)
     }
 
     // MARK: Persistence (Codable JSON in Application Support)
@@ -129,8 +130,34 @@ final class LightStore: ObservableObject {
         lastListened = s.lastListened; devPro = s.devPro; syncQueue = s.syncQueue
     }
 
-    private func save() {
-        guard !isLoading else { return }
+    /// Current state as the sync document (device-only fields cleared).
+    func syncSnapshot() -> PersistedState {
+        var s = snapshot()
+        s.devPro = false
+        s.syncQueue = []
+        return s
+    }
+
+    /// Adopt a synced state from another device. Keeps this device's
+    /// onboarding/account fields; does not trigger a push back.
+    func applySyncedState(_ s: PersistedState) {
+        suppressDataChanged = true
+        defer { suppressDataChanged = false }
+        goals = s.goals
+        appearance = s.appearance
+        textSize = s.textSize; lineSpacing = s.lineSpacing
+        morningEnabled = s.morningEnabled; morningHour = s.morningHour; morningMinute = s.morningMinute
+        eveningEnabled = s.eveningEnabled; eveningHour = s.eveningHour; eveningMinute = s.eveningMinute
+        streakVisible = s.streakVisible; backgroundMusic = s.backgroundMusic
+        bookmarks = Set(s.bookmarks); highlights = s.highlights; notes = s.notes
+        journal = s.journal; activityDates = s.activityDates; graceUsedDates = s.graceUsedDates
+        todayDone = s.todayDone; planProgress = s.planProgress; activePlanId = s.activePlanId
+        courseProgress = s.courseProgress; favorites = s.favorites; lastRead = s.lastRead
+        lastListened = s.lastListened
+        if let name = s.userName, !name.isEmpty { userName = name }
+    }
+
+    private func snapshot() -> PersistedState {
         var s = PersistedState()
         s.onboarded = onboarded; s.goals = goals; s.userName = userName
         s.userEmail = userEmail; s.provider = provider; s.appearance = appearance
@@ -143,9 +170,15 @@ final class LightStore: ObservableObject {
         s.todayDone = todayDone; s.planProgress = planProgress; s.activePlanId = activePlanId
         s.courseProgress = courseProgress; s.favorites = favorites; s.lastRead = lastRead
         s.lastListened = lastListened; s.devPro = devPro; s.syncQueue = syncQueue
-        if let data = try? JSONEncoder().encode(s) {
+        return s
+    }
+
+    private func save() {
+        guard !isLoading else { return }
+        if let data = try? JSONEncoder().encode(snapshot()) {
             try? data.write(to: fileURL, options: .atomic)
         }
+        if !suppressDataChanged { dataChanged?() }
     }
 
     func deleteAllData() {

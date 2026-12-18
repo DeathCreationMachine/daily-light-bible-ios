@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(GoogleSignIn)
+import GoogleSignIn
+#endif
 
 @main
 struct DailyLightBibleApp: App {
@@ -24,6 +27,7 @@ struct DailyLightBibleApp: App {
 
 struct RootView: View {
     @EnvironmentObject var store: LightStore
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView {
@@ -47,6 +51,16 @@ struct RootView: View {
         }
         .onAppear {
             NotificationManager.reschedule(store: store)
+        }
+        .onOpenURL { url in
+            #if canImport(GoogleSignIn)
+            _ = GIDSignIn.sharedInstance.handle(url)
+            #endif
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await store.auth.reconcile() }
+            }
         }
     }
 }

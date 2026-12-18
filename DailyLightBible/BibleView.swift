@@ -205,6 +205,7 @@ struct ReaderView: View {
                     } else if isThisChapterAudio {
                         store.audio.toggleChapterAudio()
                     } else if let url = BibleData.shared.humanAudioURL(bookId: bookId, chapter: chapter) {
+                        store.audio.onNextChapter = { goToNextChapterAndPlay() }
                         store.audio.playChapterAudio(
                             url: url,
                             title: "\(book?.name ?? bookId) \(chapter) · Winfred W. Henson",
@@ -212,8 +213,11 @@ struct ReaderView: View {
                             fallbackText: verses.joined(separator: " "))
                         store.recordActivity()
                     } else {
-                        // No verified human recording for this book; use TTS.
-                        store.audio.speak(verses.joined(separator: " "))
+                        // No verified human recording for this book; TTS,
+                        // announced in the header, never silent.
+                        store.audio.speakChapterFallback(
+                            refKey: chapterRefKey,
+                            text: verses.joined(separator: " "))
                         store.recordActivity()
                     }
                 } else {
@@ -235,6 +239,90 @@ struct ReaderView: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.gold)
         }
+        if isThisChapterAudio, let notice = store.audio.chapterNotice {
+            Label(notice, systemImage: "speaker.wave.2")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
+        if isThisChapterAudio, store.audio.chapterDuration > 0 {
+            chapterAudioControls
+        }
+        }
+    }
+
+    private var chapterAudioControls: some View {
+        VStack(spacing: 8) {
+            Slider(
+                value: Binding(
+                    get: { store.audio.chapterPosition },
+                    set: { store.audio.seekChapter(to: $0) }),
+                in: 0...max(store.audio.chapterDuration, 1))
+            .tint(Theme.gold)
+            HStack(spacing: 20) {
+                Text(timeLabel(store.audio.chapterPosition))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(Theme.muted)
+                Button { store.audio.skipChapter(by: -15) } label: {
+                    Image(systemName: "gobackward.15")
+                }
+                Button { store.audio.toggleChapterAudio() } label: {
+                    Image(systemName: store.audio.isChapterPlaying
+                          ? "pause.circle.fill" : "play.circle.fill")
+                        .font(.title2)
+                }
+                Button { store.audio.skipChapter(by: 15) } label: {
+                    Image(systemName: "goforward.15")
+                }
+                if chapter < (book?.chapters.count ?? chapter) {
+                    Button { goToNextChapterAndPlay() } label: {
+                        Image(systemName: "forward.end")
+                    }
+                }
+                Menu {
+                    ForEach([Float(0.75), 1.0, 1.25, 1.5, 2.0], id: \.self) { rate in
+                        Button {
+                            store.audio.setChapterRate(rate)
+                        } label: {
+                            if store.audio.chapterRate == rate {
+                                Label(rateLabel(rate), systemImage: "checkmark")
+                            } else {
+                                Text(rateLabel(rate))
+                            }
+                        }
+                    }
+                } label: {
+                    Text(rateLabel(store.audio.chapterRate))
+                        .font(.caption.weight(.semibold))
+                }
+                Spacer()
+                Text(timeLabel(store.audio.chapterDuration))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(Theme.muted)
+            }
+            .foregroundStyle(Theme.gold)
+        }
+    }
+
+    private func rateLabel(_ rate: Float) -> String {
+        rate == 1 ? "1×" : String(format: "%g×", rate)
+    }
+
+    private func timeLabel(_ seconds: Double) -> String {
+        let total = Int(seconds)
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
+
+    private func goToNextChapterAndPlay() {
+        guard chapter < (book?.chapters.count ?? chapter) else { return }
+        chapter += 1
+        store.lastRead = VerseRef(bookId: bookId, chapter: chapter, verse: 1)
+        if let url = BibleData.shared.humanAudioURL(bookId: bookId, chapter: chapter) {
+            store.audio.onNextChapter = { goToNextChapterAndPlay() }
+            store.audio.playChapterAudio(
+                url: url,
+                title: "\(book?.name ?? bookId) \(chapter) · Winfred W. Henson",
+                refKey: chapterRefKey,
+                fallbackText: verses.joined(separator: " "))
         }
     }
 

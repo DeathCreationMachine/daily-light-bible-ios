@@ -68,32 +68,27 @@ enum Content {
         PrayerSession(id: "letting-the-day-go", kind: .sleep, title: "Letting the Day Go", topic: "Sleep", description: "Release worries, unfinished tasks, and replayed conversations.", ref: "PSA.55.22", free: false, steps: ["Breathe in slowly as you remember God is near. Breathe out, and let your shoulders drop.", "Name three things still circling in your mind.", "One by one, place them in God’s hands for the night.", "Forgive where you need to forgive. Receive forgiveness where you need it.", "Thank God for one good moment from today.", "Let your body grow heavy and still. Sleep well."]),
     ]
     static let topics: [String] = ["Anxiety", "Morning", "Evening", "Grief", "Gratitude", "Family", "Healing", "Forgiveness", "Peace", "Sleep", "Courage", "Provision"]
-    // PLACEHOLDER AUDIO: SoundHelix sample streams stand in for licensed worship recordings.
-    // Replace every url with licensed/owned audio before release (see README).
+    // Worship: historic public-domain hymn recordings (published before
+    // 1923, so the recordings are public domain in the US) streamed from
+    // the Internet Archive. Every URL verified live (HTTP 206 audio/mpeg).
+    // Artists/years are the original performers — honest vintage sound,
+    // not modern studio worship.
     static let playlists: [Playlist] = [
-        Playlist(id: "morning-worship", title: "Morning Worship", description: "Gentle songs to start the day with praise.", free: true, tracks: [
-            Track(id: "sunrise-praise-placeholder-", title: "Sunrise Praise (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 6, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"),
-            Track(id: "mercies-new-placeholder-", title: "Mercies New (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 5, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"),
-            Track(id: "first-light-placeholder-", title: "First Light (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 6, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"),
+        Playlist(id: "morning-hymns", title: "Morning Hymns", description: "Historic hymn recordings to start the day with praise.", free: true, tracks: [
+            Track(id: "holy-holy-holy-1920", title: "Holy, Holy, Holy", artist: "Cathedral Quartet (1920)", minutes: 3, url: "https://archive.org/download/78_holy-holy-holy_cathedral-quartet-herber-dykes_gbia0323033a/HOLY%2C%20HOLY%2C%20HOLY%20-%20CATHEDRAL%20QUARTET%20-%20HERBER.mp3"),
+            Track(id: "come-thou-fount-1922", title: "Come Thou Fount of Every Blessing", artist: "Elsie Baker & Olive Kline (1922)", minutes: 3, url: "https://archive.org/download/loc-jukebox-61007-come-thou-fount-of-every-blessing/jukebox-61007_come-thou-fount-of-every-blessing.mp3"),
+            Track(id: "all-hail-the-power-1917", title: "All Hail the Power of Jesus' Name", artist: "Metropolitan Quartet (1917)", minutes: 4, url: "https://archive.org/download/78_all-hail-the-power-of-jesus-name_metropolitan-quartet-oliver-holden_gbia4003310b/All%20Hail%20The%20Power%20Of%20Jesus%27%20Name%20-%20METROPOLITAN%20QUARTET.mp3"),
+            Track(id: "o-god-our-help-1919", title: "O God, Our Help in Ages Past", artist: "Harry McClaskey (1919)", minutes: 3, url: "https://archive.org/download/216044-a-o-god-our-help-in-ages-past-r-20163088/216044-A%20-%20O%20God%2C%20Our%20Help%20In%20Ages%20Past%20%5Br20163088%5D.mp3"),
         ]),
-        Playlist(id: "quiet-piano", title: "Quiet Piano & Prayer", description: "Soft piano for prayer, journaling, and rest.", free: true, tracks: [
-            Track(id: "still-waters-piano-placeholder-", title: "Still Waters Piano (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 7, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"),
-            Track(id: "evening-prayer-piano-placeholder-", title: "Evening Prayer Piano (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 6, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"),
-            Track(id: "be-still-placeholder-", title: "Be Still (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 5, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3"),
+        Playlist(id: "hymns-of-comfort", title: "Hymns of Comfort", description: "Beloved hymns of trust and rest, in their earliest recordings.", free: true, tracks: [
+            Track(id: "it-is-well-1906", title: "It Is Well with My Soul", artist: "Handel Mixed Quartet (1906)", minutes: 3, url: "https://archive.org/download/loc-jukebox-422502-it-is-well-with-my-soul/jukebox-422502_it-is-well-with-my-soul.mp3"),
+            Track(id: "rock-of-ages-1919", title: "Rock of Ages", artist: "Cathedral Male Quartet (1919)", minutes: 3, url: "https://archive.org/download/cathedral-male-quartet-rock-of-ages-perfect-11135-a-021012-a/Cathedral%20Male%20Quartet%20-%20Rock%20Of%20Ages%20-%20Perfect%20-%2011135-A%20021012A.mp3"),
+            Track(id: "jesus-lover-of-my-soul-1915", title: "Jesus, Lover of My Soul", artist: "Metropolitan Quartet (1915)", minutes: 4, url: "https://archive.org/download/edison-80237_01_3719/cusb_ed_80237_01_3719_0c.mp3"),
         ]),
-        Playlist(id: "hymns-reimagined", title: "Hymns, Gently", description: "Beloved public-domain hymns in calm arrangements (to be recorded).", free: false, tracks: [
-            Track(id: "be-thou-my-vision-placeholder-", title: "Be Thou My Vision (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 5, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3"),
-            Track(id: "great-is-thy-faithfulness-placeholder-", title: "Great Is Thy Faithfulness (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 5, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"),
-            Track(id: "it-is-well-placeholder-", title: "It Is Well (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 6, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3"),
-        ]),
-        Playlist(id: "evening-wind-down", title: "Evening Wind-Down", description: "Slow, warm tracks for the last hour of the day.", free: false, tracks: [
-            Track(id: "lamp-light-placeholder-", title: "Lamp Light (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 6, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3"),
-            Track(id: "night-watch-placeholder-", title: "Night Watch (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 7, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3"),
-            Track(id: "rest-my-soul-placeholder-", title: "Rest My Soul (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 6, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3"),
-        ]),
-        Playlist(id: "scripture-soaking", title: "Scripture & Strings", description: "Strings under spoken Scripture (to be recorded).", free: false, tracks: [
-            Track(id: "psalm-23-strings-placeholder-", title: "Psalm 23 Strings (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 8, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3"),
-            Track(id: "isaiah-40-strings-placeholder-", title: "Isaiah 40 Strings (placeholder)", artist: "Daily Light Bible (placeholder recording)", minutes: 7, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-14.mp3"),
+        Playlist(id: "evening-hymns", title: "Evening Hymns", description: "Slow, warm hymns for the last hour of the day.", free: false, tracks: [
+            Track(id: "abide-with-me-1917", title: "Abide with Me", artist: "Henry Burr (1917)", minutes: 3, url: "https://archive.org/download/columbia-a-2589-a-abide-with-me/Columbia%20A2589A%20-%20Abide%20with%20Me%20-%203.0%20CT%20800N-16%20EQ.mp3"),
+            Track(id: "lead-kindly-light-1915", title: "Lead, Kindly Light", artist: "The Temple Quartette (1915)", minutes: 3, url: "https://archive.org/download/78_lead-kindly-light_the-temple-quartette-j-b-dykes_gbia3034075a/LEAD%2C%20KINDLY%20LIGHT.%20-%20THE%20TEMPLE%20QUARTETTE.mp3"),
+            Track(id: "nearer-my-god-1913", title: "Nearer, My God, to Thee", artist: "John McCormack (1913)", minutes: 3, url: "https://archive.org/download/78_nearer-my-god-to-thee_john-mccormack-sarah-f-adams-lowell-mason_gbia0314032a/Nearer%20My%20God%20to%20Thee%20-%20John%20McCormack%20-%20Sarah%20F.%20Adams.mp3"),
         ]),
     ]
     static let courses: [Course] = [

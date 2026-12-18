@@ -68,8 +68,8 @@ struct PaywallView: View {
                             if monetization.isPro { dismiss() }
                         }
                     }
-                    Link("Privacy Policy", destination: URL(string: "https://example.com/daily-light-bible/privacy")!)
-                    Link("Terms", destination: URL(string: "https://example.com/daily-light-bible/terms")!)
+                    Link("Privacy Policy", destination: URL(string: "https://deathcreationmachine.github.io/daily-light-bible/privacy.html")!)
+                    Link("Terms", destination: URL(string: "https://deathcreationmachine.github.io/daily-light-bible/terms.html")!)
                 }
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.gold)
