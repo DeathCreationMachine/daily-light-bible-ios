@@ -31,10 +31,14 @@ struct PaywallView: View {
                     benefit("Sleep stories and calming meditations")
                     benefit("All reading plans and short courses")
                     benefit("Human-voice Audio Bible — real narration, not a robot")
-                    benefit("All worship playlists")
+                    benefit("All worship playlists — historic hymn recordings")
                     benefit("Unlimited notes and highlights")
                     benefit("Verse image sharing")
                 }
+
+                Text("Before you subscribe, honestly: the Audio Bible is a real human voice. Devotionals and guided prayer, meditation, and sleep sessions are read by your device's voice, not a human recording.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
 
                 planRow(yearly: true,
                         title: "Yearly",
