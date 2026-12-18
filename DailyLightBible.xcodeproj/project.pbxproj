@@ -29,6 +29,9 @@
 		7A8064423CDD91E64487BB36 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D6AD7CD0191FBD952665EA7C /* Assets.xcassets */; };
 		A4C3C3C81C4D9E3697845D03 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 69558EC3234EB68763A73266 /* PrivacyInfo.xcprivacy */; };
 		B3F1F5C84D920A955AEFDEC9 /* bible.json in Resources */ = {isa = PBXBuildFile; fileRef = B63A5BBBB35957659B0172A3 /* bible.json */; };
+		A3D3FF35FA104560AC434425 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4ABCFC9C16F4E068484B6E0 /* AuthManager.swift */; };
+		383EF8406DE740E8A6F783F9 /* AccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAD2D65434C4C1695668F21 /* AccountViews.swift */; };
+		83CFB5DDDE5A49D1A03FF9E7 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 5F5D8E591F5441628C3A6B5A /* GoogleSignIn */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -58,6 +61,8 @@
 		CF72796D469229817CCF58E9 /* DailyLightBible.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DailyLightBible.entitlements; sourceTree = "<group>"; };
 		DFDE10DE232D14B9B7870C99 /* DailyLightBible.storekit */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = DailyLightBible.storekit; sourceTree = "<group>"; };
 		C4348C55A416731DE0FA9047 /* DailyLightBible.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DailyLightBible.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B4ABCFC9C16F4E068484B6E0 /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
+		AAAD2D65434C4C1695668F21 /* AccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -65,6 +70,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83CFB5DDDE5A49D1A03FF9E7 /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -84,6 +90,8 @@
 			isa = PBXGroup;
 			children = (
 				ACC45D06634D33A167B97451 /* Audio.swift */,
+				B4ABCFC9C16F4E068484B6E0 /* AuthManager.swift */,
+				AAAD2D65434C4C1695668F21 /* AccountViews.swift */,
 				9A03459F2FAB7F7DCFDFEC53 /* BibleData.swift */,
 				6DA66E95FD0E3578798D028E /* BibleView.swift */,
 				2BAEE6CE767C67ECAE633F0A /* Components.swift */,
@@ -135,6 +143,9 @@
 			dependencies = (
 			);
 			name = DailyLightBible;
+			packageProductDependencies = (
+				5F5D8E591F5441628C3A6B5A /* GoogleSignIn */,
+			);
 			productName = DailyLightBible;
 			productReference = C4348C55A416731DE0FA9047 /* DailyLightBible.app */;
 			productType = "com.apple.product-type.application";
@@ -152,9 +163,6 @@
 					ACF77B1D12BD4F3E5313892B = {
 						CreatedOnToolsVersion = 15.0;
 						SystemCapabilities = {
-							com.apple.Push = {
-								enabled = 1;
-							};
 							com.apple.SignInWithApple = {
 								enabled = 1;
 							};
@@ -171,6 +179,9 @@
 				Base,
 			);
 			mainGroup = 60758ED258AEFED12E241234;
+			packageReferences = (
+				46002F823DE843B8A6F503A3 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+			);
 			productRefGroup = A0BF16550C8DB31B2AAB072C /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -186,6 +197,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				1C5F049DC7224D5FF34BC286 /* Audio.swift in Sources */,
+				A3D3FF35FA104560AC434425 /* AuthManager.swift in Sources */,
+				383EF8406DE740E8A6F783F9 /* AccountViews.swift in Sources */,
 				442338472F6A805CCBC9354D /* BibleData.swift in Sources */,
 				28280D0771409B705472232D /* BibleView.swift in Sources */,
 				DB5B01DF9A853F8481FF72AE /* Components.swift in Sources */,
@@ -221,6 +234,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		46002F823DE843B8A6F503A3 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5F5D8E591F5441628C3A6B5A /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 46002F823DE843B8A6F503A3 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 /* Begin XCBuildConfiguration section */
 		107F7507C46E462191CF1930 /* Debug */ = {
