@@ -1,0 +1,27 @@
+# Daily Light Bible API — Cloudflare Worker + D1 (accounts + cloud sync).
+# Deploy steps are in README.md. Before first deploy:
+#   1. npx wrangler d1 create daily-light   -> paste database_id below
+#   2. npx wrangler secret put SESSION_SALT  (any long random string)
+#   3. npx wrangler d1 execute daily-light --remote --file=migrations/schema.sql
+#   4. npx wrangler deploy
+# The worker also creates tables lazily, so order is forgiving.
+
+name = "daily-light-api"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+[vars]
+# Local tests only. Must stay "0" in production.
+ALLOW_TEST_CLOCK = "0"
+# Google Sign-In audiences (comma-separated iOS + web client IDs).
+GOOGLE_CLIENT_IDS = "397907719436-g592iamfameaku52ngd72roohsr240fk.apps.googleusercontent.com,397907719436-39bh9fbsrdq22sb5rde40hf83us2v721.apps.googleusercontent.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "daily-light"
+database_id = "1a6940f6-8264-46b9-9d9f-3f1cb0695ff6"
+
+[triggers]
+# Daily housekeeping: prune expired sessions.
+crons = ["15 0 * * *"]
