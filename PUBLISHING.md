@@ -19,7 +19,8 @@ bundle `com.abdulrahman.dailylightbible`.
 
 ## 2. Apple Developer portal
 - Register App ID `com.abdulrahman.dailylightbible` with capabilities:
-  **Sign in with Apple**, **Push Notifications**, **In-App Purchase**.
+  **Sign in with Apple**, **In-App Purchase**. (No Push Notifications —
+  reminders are local only; push entitlement/background mode removed.)
 - Create App Store provisioning profile (suggested reference name
   `daily_light_bible_app_store`, as in codemagic.yaml) using the existing
   team distribution certificate (`cube_sprinkle_distribution` in Codemagic).
@@ -39,12 +40,16 @@ bundle `com.abdulrahman.dailylightbible`.
   the developer, never as a charitable donation (App Store guideline 3.2.2).
   Note: monthly price changed to $5.99 — update the existing monthly
   subscription price in ASC to match before release.
-- **Privacy labels:** Data Not Collected (current build: local storage,
-  optional Sign in with Apple identifier, Apple-processed purchases).
-  Revisit if/when cloud sync goes live. Privacy manifest is
+- **Privacy labels:** Email Address, Name, User ID, Other User Content
+  (synced journal/notes), Purchase History — all linked, App
+  Functionality, no tracking. Guests collect nothing. Privacy manifest is
   `DailyLightBible/PrivacyInfo.xcprivacy`.
-- Host `docs/privacy-policy.md` and `docs/terms.md` at public URLs and
-  enter them in ASC (privacy URL required; support URL required).
+- Privacy/terms hosted at
+  `deathcreationmachine.github.io/daily-light-bible/privacy.html` /
+  `terms.html` (source: `docs/`); enter privacy + support URLs in ASC.
+- **Backend:** deploy `backend/` (daily-light-api) before release —
+  steps in backend/README.md. Google sign-in needs the OAuth consent
+  screen published (or test users added) in Google Cloud.
 - Age rating: likely 4+ (no objectionable content; religious content is
   not a rating driver by itself — answer the questionnaire honestly).
 - Beta test info (description, feedback email, phone) before external
@@ -63,17 +68,17 @@ bundle `com.abdulrahman.dailylightbible`.
   it in ASC first, or adjust `beta_groups`).
 
 ## 5. Before App Store submission (blockers)
-- [ ] Replace placeholder worship/session audio (SoundHelix samples + TTS)
-      with licensed/original recordings; update `DailyLightBible/Content.swift`.
-      (Audio Bible already streams real human narration: WEB read by
-      Winfred W. Henson, public domain via eBible.org; earlier WEB edition,
-      so a few words may differ from on-screen text; streaming needs
-      internet, offline download is future work.)
-- [ ] Decide cloud sync: wire iCloud/CloudKit or Supabase provider behind
-      `SyncProvider` in `DailyLightBible/Store.swift`, or remove sync from store description.
-- [ ] Host privacy/terms URLs; update in-app copies if text changes.
+- [x] Worship audio: historic public-domain hymn recordings via Internet
+      Archive (verified live). Sessions/devotionals remain device TTS,
+      labeled honestly. Audio Bible streams real human narration (WEB read
+      by Winfred W. Henson, public domain via eBible.org; earlier WEB
+      edition, so a few words may differ from on-screen text).
+- [x] Accounts + cloud sync implemented (`backend/`); deploy it and test
+      sign-in/sync/delete end-to-end before submission.
+- [ ] Host privacy/terms at the github.io URLs above; verify they load.
 - [ ] Test IAP in sandbox: purchase, trial, restore, manage, expiry, and
       the $9.99 Bless the Developer tip (repeatable, grants nothing).
-- [ ] Test Sign in with Apple + guest flow; notifications morning/evening.
+- [ ] Test Apple/Google/email sign-in + guest flow, sync across devices,
+      account deletion; notifications morning/evening.
 - [ ] Screenshots per STORE_LISTING.md; final icon check.
 - [ ] Confirm store name vs in-app branding consistency (§1).

@@ -25,9 +25,11 @@ bundled Bible text were carried over unchanged.
 - **Pray**: 20 guided prayer/meditation/sleep sessions at 5/10/15 minutes
   with topic browsing, background-music toggle, sleep timer, post-session
   journal prompt; prayer journal with categories and answered toggle.
-- **Library**: Bible-in-a-Year (365 days) + 5 reading plans, 5 worship
-  playlists, 4 short courses, 32 devotionals (read or listen).
-- **More**: Apple Sign In + guest, appearance (light/dark/system),
+- **Library**: Bible-in-a-Year (365 days) + 5 reading plans, 3 worship
+  playlists (historic public-domain hymn recordings), 4 short courses,
+  32 devotionals (read or listen).
+- **More**: optional account (Apple / Google / email) with cloud sync,
+  or guest; appearance (light/dark/system),
   adjustable scripture text size/line spacing, morning/evening notification
   toggles and times, subscription management, privacy/terms, delete data.
 - **Onboarding**: 5 steps (welcome → goals → reminder time → soft paywall →
@@ -60,19 +62,24 @@ toggle exists behind `#if DEBUG`.
   on-device text-to-speech. Streaming needs internet (offline download is
   future work), and the narration is an earlier WEB edition, so a few words
   may differ from the on-screen text.
-- **Other audio is placeholder**: worship playlists stream SoundHelix sample
-  MP3s; devotionals and sessions use on-device text-to-speech.
-  Licensed/original recordings must replace these (marked in
-  `DailyLightBible/Content.swift` and `Audio.swift`).
-- **Cloud sync is not live**: a local-first sync queue + `SyncProvider`
-  protocol exist in `Store.swift`; no backend is wired. Do not advertise
-  sync until iCloud/CloudKit or Supabase is connected.
+- **Worship audio is real**: playlists stream historic public-domain hymn
+  recordings (published before 1923) from the Internet Archive — vintage
+  sound, honest artist/year labels in `DailyLightBible/Content.swift`.
+  Devotionals and sessions use on-device text-to-speech, and the app says
+  so when narration falls back to the device voice.
+- **Accounts + cloud sync are real**: optional Apple / Google / email
+  accounts with server-verified tokens and last-write-wins sync of the
+  library document (`backend/`, Cloudflare Worker + D1 `daily-light-api`;
+  see backend/README.md for deploy steps). Guests keep everything on
+  device. **No ads anywhere, and no Remove Ads product.**
+- **Email account gaps**: no email verification or password-reset flow yet.
 - **IAP needs App Store Connect**: subscription group, both products, the
   3-day introductory offer, and the $9.99 consumable support tip must be
   created (PUBLISHING.md); paywall falls back to $5.99/$39.99 display (tip
   $9.99) until StoreKit returns live prices.
-- **Privacy/terms URLs** in the app are placeholders
-  (`example.com/daily-light-bible/...`) — host `docs/` publicly and update.
+- **Privacy/terms URLs** point at
+  `deathcreationmachine.github.io/daily-light-bible/privacy.html` and
+  `terms.html` (parent hosts `docs/` there).
 
 ## Build
 

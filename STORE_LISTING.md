@@ -48,10 +48,14 @@ worship playlists, and a forgiving streak that rewards showing up.
 **Free forever:** the Bible, daily verse and devotional, prayer journal,
 Bible-in-a-Year, and a rotating selection of prayer, worship, and sleep audio.
 
+**Your library, synced** — sign in with Apple, Google, or email (optional)
+to sync bookmarks, highlights, notes, journal, streak, and plan progress
+across devices. No account needed to use the app, and there are no ads.
+
 **Daily Light Bible Pro** ($5.99/month or $39.99/year, 3-day free trial)
 unlocks the full prayer, meditation, sleep, and course library, all reading
 plans, the human-voice Audio Bible (real narration by Winfred W. Henson, not a robot), all playlists, unlimited notes and highlights,
-cloud sync, and verse image sharing. Subscriptions renew automatically
+and verse image sharing. Subscriptions renew automatically
 unless cancelled at least 24 hours before the end of the trial or current
 period; manage or cancel in your App Store account settings.
 
@@ -60,8 +64,9 @@ Welcome to Daily Light Bible — your daily verse, devotional, prayer, and
 sleep companion, with the full Bible offline.
 
 ## Review notes for Apple
-- Guest mode: all core features work without an account; Sign in with Apple
-  is optional (onboarding step 5, skippable).
+- Guest mode: all core features work without an account. Optional sign-in
+  (Apple / Google / email, onboarding step 5 or More → Profile) enables
+  cloud sync via our backend; account deletion is in More → Profile.
 - Subscriptions: one group, monthly ($5.99)/yearly ($39.99), 3-day
   introductory free trial. Restore purchases is on the paywall and in
   Settings.
@@ -70,10 +75,11 @@ sleep companion, with the full Bible offline.
 - Pro Audio Bible streams the public-domain World English Bible read by
   Winfred W. Henson (via eBible.org); requires internet.
 - Scripture is the public-domain World English Bible, bundled offline.
-- Devotional/prayer/course copy is original. Audio in this build: see
-  README honest limits before submitting (replace placeholder audio first).
-- Do not advertise cloud sync until a sync backend is live; remove that
-  line from the description if submitting before then.
+- Devotional/prayer/course copy is original. Worship playlists stream
+  historic public-domain hymn recordings (pre-1923) from the Internet
+  Archive. Devotionals/sessions use device text-to-speech.
+- Cloud sync is live (backend/ in repo); sync claims in the description
+  are accurate. No ads in the app.
 
 ## Screenshots to capture (6.7" + 6.5")
 1. Today guided flow (morning) 2. Reader with highlights + verse sheet
