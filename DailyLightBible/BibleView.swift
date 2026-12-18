@@ -100,7 +100,7 @@ struct ChapterGridView: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 10)], spacing: 10) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 12)], spacing: 12) {
                 ForEach(1...book.chapters.count, id: \.self) { chapter in
                     Button {
                         path = [VerseRef(bookId: book.id, chapter: chapter, verse: 1)]
@@ -146,7 +146,7 @@ struct ReaderView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 16) {
                     header
                     ForEach(Array(verses.enumerated()), id: \.offset) { index, text in
                         verseRow(number: index + 1, text: text)
@@ -240,8 +240,8 @@ struct ReaderView: View {
 
     private var listenIcon: String {
         if isThisChapterAudio, store.audio.isSpeaking { return "stop.circle.fill" }
-        if isThisChapterAudio, store.audio.isChapterPlaying { return "pause.circle.fill" }
-        return "play.circle.fill"
+        if isThisChapterAudio, store.audio.isChapterPlaying { return "pause.circle" }
+        return "play.circle"
     }
 
     private var listenLabel: String {
@@ -256,10 +256,10 @@ struct ReaderView: View {
         let ref = VerseRef(bookId: bookId, chapter: chapter, verse: number)
         let highlight = store.highlights[ref.key]
         return Button { selectedVerse = ref } label: {
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
                 Text("\(number)")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(Theme.gold)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(Theme.muted)
                     .frame(width: 28, alignment: .trailing)
                 Text(text.isEmpty ? "—" : text)
                     .font(.scripture(store.textSize))

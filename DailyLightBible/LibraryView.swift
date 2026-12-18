@@ -74,7 +74,7 @@ struct LibraryView: View {
                         Button {
                             store.audio.togglePlayPause()
                         } label: {
-                            Image(systemName: store.audio.isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                            Image(systemName: store.audio.isPlaying ? "pause.circle" : "play.circle")
                                 .font(.title2)
                                 .foregroundStyle(Theme.gold)
                         }
@@ -88,7 +88,7 @@ struct LibraryView: View {
             }
             ForEach(Content.playlists) { playlist in
                 Card {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Text(playlist.title).font(.display(20)).foregroundStyle(Theme.ink)
                             Spacer()
@@ -165,7 +165,7 @@ struct LibraryView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(devotional.title).font(.headline).foregroundStyle(Theme.ink)
-                                Text(devotional.theme).font(.footnote).foregroundStyle(Theme.gold)
+                                Text(devotional.theme).font(.footnote).foregroundStyle(Theme.muted)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
@@ -186,7 +186,7 @@ struct PlanDetailView: View {
     var body: some View {
         List {
             Section {
-                Button(store.activePlanId == plan.id ? "Active plan ✓" : "Make this my active plan") {
+                Button(store.activePlanId == plan.id ? "Active plan" : "Make this my active plan") {
                     store.activePlanId = plan.id
                 }
                 .foregroundStyle(Theme.gold)
@@ -208,8 +208,8 @@ struct PlanDetailView: View {
                     Button {
                         store.togglePlanDay(planId: plan.id, day: day.day)
                     } label: {
-                        Label(store.isPlanDayDone(planId: plan.id, day: day.day) ? "Day complete ✓" : "Mark day complete",
-                              systemImage: store.isPlanDayDone(planId: plan.id, day: day.day) ? "checkmark.circle.fill" : "circle")
+                        Label(store.isPlanDayDone(planId: plan.id, day: day.day) ? "Day complete" : "Mark day complete",
+                              systemImage: store.isPlanDayDone(planId: plan.id, day: day.day) ? "checkmark.circle" : "circle")
                             .foregroundStyle(store.isPlanDayDone(planId: plan.id, day: day.day) ? Theme.success : Theme.gold)
                     }
                 }
@@ -238,8 +238,8 @@ struct CourseDetailView: View {
                 Text(course.description).foregroundStyle(Theme.muted)
                 ForEach(Array(course.lessons.enumerated()), id: \.offset) { index, lesson in
                     Card {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Day \(index + 1)").font(.caption.weight(.bold)).foregroundStyle(Theme.gold)
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Day \(index + 1)").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
                             Text(lesson.title).font(.display(20)).foregroundStyle(Theme.ink)
                             VerseTextView(ref: VerseRef.parse(lesson.ref), size: store.textSize)
                             Text(lesson.body).foregroundStyle(Theme.ink).lineSpacing(store.lineSpacing)
@@ -249,8 +249,8 @@ struct CourseDetailView: View {
                             Button {
                                 store.toggleLesson(courseId: course.id, index: index)
                             } label: {
-                                Label(store.isLessonDone(courseId: course.id, index: index) ? "Lesson complete ✓" : "Mark lesson complete",
-                                      systemImage: store.isLessonDone(courseId: course.id, index: index) ? "checkmark.circle.fill" : "circle")
+                                Label(store.isLessonDone(courseId: course.id, index: index) ? "Lesson complete" : "Mark lesson complete",
+                                      systemImage: store.isLessonDone(courseId: course.id, index: index) ? "checkmark.circle" : "circle")
                                     .font(.subheadline.weight(.semibold))
                             }
                             .foregroundStyle(store.isLessonDone(courseId: course.id, index: index) ? Theme.success : Theme.gold)

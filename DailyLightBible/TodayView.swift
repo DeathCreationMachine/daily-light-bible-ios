@@ -62,7 +62,7 @@ struct TodayView: View {
 
     private var flowProgress: some View {
         Card {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     SectionTitle(text: "Today's rhythm")
                     Spacer()
@@ -73,7 +73,7 @@ struct TodayView: View {
                 HStack(spacing: 8) {
                     ForEach(steps, id: \.id) { step in
                         VStack(spacing: 6) {
-                            Image(systemName: store.isTodayStepDone(step.id) ? "checkmark.circle.fill" : step.icon)
+                            Image(systemName: store.isTodayStepDone(step.id) ? "checkmark.circle" : step.icon)
                                 .foregroundStyle(store.isTodayStepDone(step.id) ? Theme.success : Theme.gold)
                             Text(step.title).font(.caption2).foregroundStyle(Theme.muted)
                         }
@@ -81,7 +81,7 @@ struct TodayView: View {
                     }
                 }
                 if doneCount == steps.count {
-                    Text("Today's rhythm is complete. Well done — rest in it.")
+                    Text("Complete for today. Rest in it.")
                         .font(.footnote)
                         .foregroundStyle(Theme.success)
                 }
@@ -95,7 +95,7 @@ struct TodayView: View {
                 SectionTitle(text: "Verse of the day")
                 VerseTextView(ref: dailyRef, size: store.textSize + 2)
                 HStack(spacing: 16) {
-                    Button(store.isTodayStepDone("verse") ? "Received ✓" : "Receive this verse") {
+                    Button(store.isTodayStepDone("verse") ? "Received" : "Receive this verse") {
                         store.completeTodayStep("verse")
                     }
                     .font(.subheadline.weight(.semibold))
@@ -112,7 +112,7 @@ struct TodayView: View {
 
     private var devotionalCard: some View {
         Card {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     SectionTitle(text: "Daily devotional · \(devotional.theme)")
                     Spacer()
@@ -137,7 +137,7 @@ struct TodayView: View {
                         Label(store.audio.isSpeaking ? "Stop" : "Listen",
                               systemImage: store.audio.isSpeaking ? "stop.circle" : "play.circle")
                     }
-                    Button(store.isTodayStepDone("devotional") ? "Done ✓" : "Mark as read") {
+                    Button(store.isTodayStepDone("devotional") ? "Done" : "Mark as read") {
                         store.completeTodayStep("devotional")
                     }
                 }
@@ -160,7 +160,7 @@ struct TodayView: View {
     private var prayerCard: some View {
         let session = suggestedSession
         return Card {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     SectionTitle(text: "Guided prayer")
                     Spacer()
@@ -175,7 +175,7 @@ struct TodayView: View {
                         showPaywall = true
                     }
                 } label: {
-                    Label("Begin · 5, 10, or 15 minutes", systemImage: "play.circle.fill")
+                    Label("Begin · 5, 10, or 15 minutes", systemImage: "play.circle")
                         .font(.subheadline.weight(.semibold))
                 }
                 .foregroundStyle(Theme.gold)
@@ -185,7 +185,7 @@ struct TodayView: View {
 
     private var journalCard: some View {
         Card {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 SectionTitle(text: "Prayer journal")
                 Text(store.isTodayStepDone("journal")
                      ? "You have journaled today. Your words are kept safely on this device."
@@ -205,7 +205,7 @@ struct TodayView: View {
     private var sleepCard: some View {
         let session = Content.sessions.first { $0.kind == .sleep } ?? Content.sessions[0]
         return Card {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     SectionTitle(text: isEvening ? "Tonight" : "Sleep & rest")
                     Spacer()

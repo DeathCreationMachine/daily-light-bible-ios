@@ -21,7 +21,7 @@ struct OnboardingView: View {
                 .tint(Theme.gold)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 20) {
                     switch step {
                     case 0: welcome
                     case 1: goals
@@ -46,7 +46,7 @@ struct OnboardingView: View {
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Begin each day in the Light.")
+            Text("Begin each day in the light")
                 .font(.display(32))
                 .foregroundStyle(Theme.ink)
             Text("The full Bible, a daily verse and devotional, guided prayer, worship, and sleep stories — in one calm place.")
@@ -56,7 +56,7 @@ struct OnboardingView: View {
     }
 
     private var goals: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             Text("What are you hoping for?")
                 .font(.display(28))
                 .foregroundStyle(Theme.ink)
@@ -73,13 +73,13 @@ struct OnboardingView: View {
                     HStack {
                         Text(goal).foregroundStyle(Theme.ink)
                         Spacer()
-                        Image(systemName: store.goals.contains(goal) ? "checkmark.circle.fill" : "circle")
+                        Image(systemName: store.goals.contains(goal) ? "checkmark.circle" : "circle")
                             .foregroundStyle(Theme.gold)
                     }
-                    .padding(14)
+                    .padding(16)
                     .background(Theme.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.line, lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.line, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -102,15 +102,15 @@ struct OnboardingView: View {
 
     private var proIntro: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Go deeper with Pro")
+            Text("Daily Light Bible Pro")
                 .font(.display(28))
                 .foregroundStyle(Theme.ink)
-            Text("The Bible, daily verse, and devotional are free forever. Pro unlocks the full prayer, sleep, and course library, every reading plan, the human-voice Audio Bible (real narration, not a robot), and unlimited notes — $39.99/year or $5.99/month after a 3-day free trial.")
+            Text("The Bible, daily verse, and devotional are free. Pro includes the full prayer, sleep, and course library, every reading plan, the human-voice Audio Bible (real narration, not a robot), and unlimited notes — $39.99/year or $5.99/month after a 3-day free trial.")
                 .foregroundStyle(Theme.muted)
             Button("See Pro plans") { showPaywall = true }
                 .font(.headline)
                 .foregroundStyle(Theme.gold)
-            Text("No pressure — you can explore free first and upgrade anytime.")
+            Text("You can explore free first and upgrade anytime.")
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
         }
@@ -118,7 +118,7 @@ struct OnboardingView: View {
 
     private var signIn: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Make it yours")
+            Text("Your profile")
                 .font(.display(28))
                 .foregroundStyle(Theme.ink)
             Text("Sign in with Apple to keep your profile, or continue as a guest — everything works either way, and your data stays on this device.")
@@ -138,7 +138,7 @@ struct OnboardingView: View {
                 }
             }
             .frame(height: 50)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
             Button("Continue as guest") {
                 store.provider = "guest"
                 finish()

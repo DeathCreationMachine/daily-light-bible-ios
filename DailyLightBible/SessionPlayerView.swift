@@ -29,7 +29,7 @@ struct SessionPlayerView: View {
                     if finished {
                         Card {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text("Amen.").font(.display(24)).foregroundStyle(Theme.ink)
+                                Text("Amen").font(.display(24)).foregroundStyle(Theme.ink)
                                 Text("Take a moment to write what you sensed, asked, or received.")
                                     .foregroundStyle(Theme.muted)
                                 PrimaryButton(title: "Journal about this prayer") { showJournal = true }
@@ -99,7 +99,7 @@ struct SessionPlayerView: View {
             Button {
                 if running { pause() } else { start() }
             } label: {
-                Label(running ? "Pause" : "Begin", systemImage: running ? "pause.circle.fill" : "play.circle.fill")
+                Label(running ? "Pause" : "Begin", systemImage: running ? "pause.circle" : "play.circle")
                     .font(.headline)
             }
             .foregroundStyle(Theme.gold)

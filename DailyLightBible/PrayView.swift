@@ -68,8 +68,8 @@ struct PrayView: View {
     private func chip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 14)
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .background(selected ? Theme.navy : Theme.surface)
                 .foregroundStyle(selected ? Theme.navyInk : Theme.ink)
@@ -88,15 +88,15 @@ struct PrayView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text(session.topic)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.gold)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(Theme.muted)
                         Spacer()
                         ProBadge(isFree: free)
                     }
                     Text(session.title).font(.display(20)).foregroundStyle(Theme.ink)
                     Text(session.description).font(.subheadline).foregroundStyle(Theme.muted)
                     HStack(spacing: 6) {
-                        Image(systemName: "play.circle.fill")
+                        Image(systemName: "play.circle")
                         Text("5 · 10 · 15 min")
                             .font(.footnote.weight(.semibold))
                         if store.favorites.contains(session.id) {
@@ -118,7 +118,7 @@ struct PrayView: View {
                 Button {
                     showJournalEditor = true
                 } label: {
-                    Label("New entry", systemImage: "plus.circle.fill")
+                    Label("New entry", systemImage: "plus.circle")
                         .font(.subheadline.weight(.semibold))
                 }
                 .foregroundStyle(Theme.gold)
@@ -136,16 +136,16 @@ struct PrayView: View {
                             Text(entry.title).font(.headline).foregroundStyle(Theme.ink)
                             Spacer()
                             Text(entry.category)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(Theme.gold)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(Theme.muted)
                         }
                         Text(entry.body).foregroundStyle(Theme.ink)
                         HStack {
                             Button {
                                 store.toggleAnswered(entry)
                             } label: {
-                                Label(entry.answered ? "Answered ✓" : "Mark answered",
-                                      systemImage: entry.answered ? "checkmark.seal.fill" : "seal")
+                                Label(entry.answered ? "Answered" : "Mark answered",
+                                      systemImage: entry.answered ? "checkmark.seal" : "seal")
                                     .font(.footnote.weight(.semibold))
                             }
                             .foregroundStyle(entry.answered ? Theme.success : Theme.gold)

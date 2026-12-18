@@ -84,7 +84,7 @@ struct MoreView: View {
     private var subscriptionSection: some View {
         Section("Daily Light Bible Pro") {
             if store.isPro {
-                Label("Pro is active — thank you.", systemImage: "checkmark.seal.fill")
+                Label("Pro is active. Thank you", systemImage: "checkmark.seal")
                     .foregroundStyle(Theme.success)
             } else {
                 Button("Upgrade to Pro — 3-day free trial") { showPaywall = true }

@@ -99,7 +99,7 @@ final class Monetization: ObservableObject {
             case .success(let verification):
                 if case .verified(let transaction) = verification {
                     await transaction.finish()
-                    thankYouMessage = "God bless you! Thank you for supporting Daily Light Bible."
+                    thankYouMessage = "God bless you. Thank you for supporting Daily Light Bible."
                 }
             case .userCancelled, .pending:
                 break
