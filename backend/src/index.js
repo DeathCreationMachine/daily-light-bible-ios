@@ -142,6 +142,13 @@ const AUTH_TABLES_SQL = [
      last_seen INTEGER NOT NULL
    )`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id)`,
+  `CREATE TABLE IF NOT EXISTS password_resets (
+     user_id TEXT PRIMARY KEY,
+     code_hash TEXT NOT NULL,
+     expires_at INTEGER NOT NULL,
+     attempts INTEGER NOT NULL DEFAULT 0,
+     created_at INTEGER NOT NULL
+   )`,
 ];
 
 const authTablesReadyFor = new WeakSet();
@@ -501,6 +508,113 @@ async function handleEmailLogin(request, env, now) {
   return authSuccess(env, user.id, now);
 }
 
+// ------------------------------------------------------- password reset --
+// Real flow, honest gate: codes are only issued when an email provider is
+// configured (RESEND_API_KEY + RESET_FROM_EMAIL secrets). Without them the
+// request endpoint reports deliveryConfigured:false and the app tells the
+// user reset is unavailable — it never pretends a code was sent.
+// Codes: 6 digits, stored only as salted SHA-256, 30-minute expiry,
+// max 5 attempts, single use; a successful reset invalidates all sessions.
+const RESET_TTL_MS = 30 * 60 * 1000;
+
+function resetDeliveryConfigured(env) {
+  return Boolean(env.RESEND_API_KEY && env.RESET_FROM_EMAIL);
+}
+
+async function handlePasswordResetRequest(request, env, now) {
+  const { body, response } = await readAuthBody(request);
+  if (response) return response;
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (!EMAIL_RE.test(email) || email.length > 254) {
+    return error("invalid_email_or_password", 400);
+  }
+  if (!resetDeliveryConfigured(env)) {
+    return json({ ok: true, deliveryConfigured: false });
+  }
+  await ensureAuthTables(env);
+  const user = await env.DB
+    .prepare("SELECT id FROM users WHERE email = ? AND password_hash IS NOT NULL")
+    .bind(email)
+    .first();
+  // Always the same response: no account enumeration.
+  if (user) {
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+    const codeHash = await sha256Hex(salt(env) + ":reset:" + user.id + ":" + code);
+    await env.DB
+      .prepare(
+        `INSERT INTO password_resets (user_id, code_hash, expires_at, attempts, created_at)
+         VALUES (?, ?, ?, 0, ?)
+         ON CONFLICT(user_id) DO UPDATE SET
+           code_hash = excluded.code_hash, expires_at = excluded.expires_at,
+           attempts = 0, created_at = excluded.created_at`
+      )
+      .bind(user.id, codeHash, now + RESET_TTL_MS, now)
+      .run();
+    try {
+      await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          authorization: "Bearer " + env.RESEND_API_KEY,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          from: env.RESET_FROM_EMAIL,
+          to: [email],
+          subject: "Daily Light Bible password reset code",
+          text: "Your Daily Light Bible password reset code is " + code +
+            ". It expires in 30 minutes. If you did not request this, ignore this email.",
+        }),
+      });
+    } catch (_) { /* response stays identical either way */ }
+  }
+  return json({ ok: true, deliveryConfigured: true });
+}
+
+async function handlePasswordResetConfirm(request, env, now) {
+  const { body, response } = await readAuthBody(request);
+  if (response) return response;
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const code = typeof body.code === "string" ? body.code.trim() : "";
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!EMAIL_RE.test(email) || !/^\d{6}$/.test(code) ||
+      password.length < 8 || password.length > 200) {
+    return error("invalid_reset_code", 400);
+  }
+  await ensureAuthTables(env);
+  const user = await env.DB
+    .prepare("SELECT id FROM users WHERE email = ? AND password_hash IS NOT NULL")
+    .bind(email)
+    .first();
+  if (!user) return error("invalid_reset_code", 400);
+  const reset = await env.DB
+    .prepare("SELECT code_hash, expires_at, attempts FROM password_resets WHERE user_id = ?")
+    .bind(user.id)
+    .first();
+  if (!reset || reset.expires_at < now || reset.attempts >= 5) {
+    return error("invalid_reset_code", 400);
+  }
+  const candidate = await sha256Hex(salt(env) + ":reset:" + user.id + ":" + code);
+  if (!timingSafeEqual(candidate, reset.code_hash)) {
+    await env.DB
+      .prepare("UPDATE password_resets SET attempts = attempts + 1 WHERE user_id = ?")
+      .bind(user.id)
+      .run();
+    return error("invalid_reset_code", 400);
+  }
+  const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+  const passwordHash = await hashPassword(password, saltBytes, PBKDF2_ITERATIONS);
+  await env.DB
+    .prepare(
+      `UPDATE users SET password_hash = ?, password_salt = ?,
+         password_iterations = ?, updated_at = ? WHERE id = ?`
+    )
+    .bind(passwordHash, base64UrlEncode(saltBytes), PBKDF2_ITERATIONS, now, user.id)
+    .run();
+  await env.DB.prepare("DELETE FROM password_resets WHERE user_id = ?").bind(user.id).run();
+  await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id).run();
+  return json({ ok: true });
+}
+
 async function handleAuthMe(request, env, now) {
   const userId = await sessionUserId(request, env, now);
   if (!userId) return error("unauthorized", 401);
@@ -527,6 +641,7 @@ async function handleAuthLogout(request, env, now) {
 async function handleDeleteAccount(request, env, now) {
   const userId = await sessionUserId(request, env, now);
   if (!userId) return error("unauthorized", 401);
+  await env.DB.prepare("DELETE FROM password_resets WHERE user_id = ?").bind(userId).run();
   await env.DB.prepare("DELETE FROM sync_data WHERE user_id = ?").bind(userId).run();
   await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId).run();
   await env.DB.prepare("DELETE FROM user_identities WHERE user_id = ?").bind(userId).run();
@@ -626,6 +741,8 @@ export async function handleRequest(request, env) {
       if (path === "/auth/google") return await handleAuthGoogle(request, env, now);
       if (path === "/auth/email/register") return await handleEmailRegister(request, env, now);
       if (path === "/auth/email/login") return await handleEmailLogin(request, env, now);
+      if (path === "/auth/email/reset/request") return await handlePasswordResetRequest(request, env, now);
+      if (path === "/auth/email/reset/confirm") return await handlePasswordResetConfirm(request, env, now);
       if (path === "/auth/logout") return await handleAuthLogout(request, env, now);
       if (path === "/auth/delete") return await handleDeleteAccount(request, env, now);
       return error("not_found", 404);
