@@ -26,8 +26,11 @@ Sessions are random bearer tokens (90-day expiry); only salted SHA-256
 hashes are stored. Same verified email across providers merges into one
 account. Auth endpoints are rate-limited (15/min/IP); sync 60/min/IP.
 
-Known gaps: no email verification or password-reset flow yet (forgotten
-email passwords need manual help) — add before public launch.
+Password reset: `POST /auth/email/reset/request` + `/confirm` (6-digit code,
+hashed, 30-min expiry, 5 attempts, sessions invalidated). Codes are only
+issued when `RESEND_API_KEY` + `RESET_FROM_EMAIL` secrets are set; otherwise
+the endpoint returns `deliveryConfigured:false` and the app says so honestly.
+Known gap: no email verification yet.
 
 ## Deploy (parent)
 
