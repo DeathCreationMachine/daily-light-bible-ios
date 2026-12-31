@@ -11,6 +11,7 @@
 		442338472F6A805CCBC9354D /* BibleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A03459F2FAB7F7DCFDFEC53 /* BibleData.swift */; };
 		28280D0771409B705472232D /* BibleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DA66E95FD0E3578798D028E /* BibleView.swift */; };
 		DB5B01DF9A853F8481FF72AE /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BAEE6CE767C67ECAE633F0A /* Components.swift */; };
+		E623FBC2D1594375B1A8C414 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 719FFA32528E4B29B759599D /* Localization.swift */; };
 		BBFA645211E65789A8EC6655 /* Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43FE978F5A42BDDA62A6F95E /* Content.swift */; };
 		8595E77C2A6732CB66A460B4 /* DailyLightBibleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A159B9440FF1FBF590F138 /* DailyLightBibleApp.swift */; };
 		CB55AA385222D7BC4A24DBC1 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70461A955C074F62C376EEC /* LibraryView.swift */; };
@@ -32,7 +33,6 @@
 		A3D3FF35FA104560AC434425 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4ABCFC9C16F4E068484B6E0 /* AuthManager.swift */; };
 		383EF8406DE740E8A6F783F9 /* AccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAD2D65434C4C1695668F21 /* AccountViews.swift */; };
 		83CFB5DDDE5A49D1A03FF9E7 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 5F5D8E591F5441628C3A6B5A /* GoogleSignIn */; };
-		A1B2C3D4E5F60718293A4B5C /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* Localization.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +40,7 @@
 		9A03459F2FAB7F7DCFDFEC53 /* BibleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleData.swift; sourceTree = "<group>"; };
 		6DA66E95FD0E3578798D028E /* BibleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleView.swift; sourceTree = "<group>"; };
 		2BAEE6CE767C67ECAE633F0A /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		719FFA32528E4B29B759599D /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		43FE978F5A42BDDA62A6F95E /* Content.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Content.swift; sourceTree = "<group>"; };
 		83A159B9440FF1FBF590F138 /* DailyLightBibleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyLightBibleApp.swift; sourceTree = "<group>"; };
 		E70461A955C074F62C376EEC /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
@@ -64,7 +65,6 @@
 		C4348C55A416731DE0FA9047 /* DailyLightBible.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DailyLightBible.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4ABCFC9C16F4E068484B6E0 /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
 		AAAD2D65434C4C1695668F21 /* AccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountViews.swift; sourceTree = "<group>"; };
-A1B2C3D4E5F60718293A4B5D /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -94,10 +94,10 @@ A1B2C3D4E5F60718293A4B5D /* Localization.swift */ = {isa = PBXFileReference; las
 				ACC45D06634D33A167B97451 /* Audio.swift */,
 				B4ABCFC9C16F4E068484B6E0 /* AuthManager.swift */,
 				AAAD2D65434C4C1695668F21 /* AccountViews.swift */,
-A1B2C3D4E5F60718293A4B5D /* Localization.swift */,
 				9A03459F2FAB7F7DCFDFEC53 /* BibleData.swift */,
 				6DA66E95FD0E3578798D028E /* BibleView.swift */,
 				2BAEE6CE767C67ECAE633F0A /* Components.swift */,
+				719FFA32528E4B29B759599D /* Localization.swift */,
 				43FE978F5A42BDDA62A6F95E /* Content.swift */,
 				83A159B9440FF1FBF590F138 /* DailyLightBibleApp.swift */,
 				E70461A955C074F62C376EEC /* LibraryView.swift */,
@@ -179,8 +179,8 @@ A1B2C3D4E5F60718293A4B5D /* Localization.swift */,
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				ar,
 				Base,
-ar,
 			);
 			mainGroup = 60758ED258AEFED12E241234;
 			packageReferences = (
@@ -203,10 +203,10 @@ ar,
 				1C5F049DC7224D5FF34BC286 /* Audio.swift in Sources */,
 				A3D3FF35FA104560AC434425 /* AuthManager.swift in Sources */,
 				383EF8406DE740E8A6F783F9 /* AccountViews.swift in Sources */,
-A1B2C3D4E5F60718293A4B5C /* Localization.swift in Sources */,
 				442338472F6A805CCBC9354D /* BibleData.swift in Sources */,
 				28280D0771409B705472232D /* BibleView.swift in Sources */,
 				DB5B01DF9A853F8481FF72AE /* Components.swift in Sources */,
+				E623FBC2D1594375B1A8C414 /* Localization.swift in Sources */,
 				BBFA645211E65789A8EC6655 /* Content.swift in Sources */,
 				8595E77C2A6732CB66A460B4 /* DailyLightBibleApp.swift in Sources */,
 				CB55AA385222D7BC4A24DBC1 /* LibraryView.swift in Sources */,
