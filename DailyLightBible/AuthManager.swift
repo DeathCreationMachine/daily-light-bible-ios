@@ -29,7 +29,7 @@ struct AccountUser: Codable, Equatable {
     var label: String {
         if let displayName, !displayName.isEmpty { return displayName }
         if let email, !email.isEmpty { return email }
-        return "Signed in"
+        return L10n.current.t("Signed in")
     }
 }
 
@@ -50,6 +50,11 @@ private struct AuthErrorBody: Decodable {
     let error: String?
 }
 
+private struct ResetRequestResponse: Decodable {
+    let ok: Bool
+    let deliveryConfigured: Bool?
+}
+
 enum AuthError: LocalizedError {
     case server(String)
     case network
@@ -59,20 +64,22 @@ enum AuthError: LocalizedError {
         case .server(let code):
             switch code {
             case "invalid_credentials":
-                return "Email or password is incorrect."
+                return L10n.current.t("Email or password is incorrect.")
             case "email_already_registered":
-                return "That email already has an account. Sign in instead."
+                return L10n.current.t("That email already has an account. Sign in instead.")
             case "invalid_email_or_password":
-                return "Enter a valid email and a password of at least 8 characters."
+                return L10n.current.t("Enter a valid email and a password of at least 8 characters.")
             case "rate_limited":
-                return "Too many attempts. Wait a minute and try again."
+                return L10n.current.t("Too many attempts. Wait a minute and try again.")
+            case "invalid_reset_code":
+                return L10n.current.t("That reset code is invalid or expired. Request a new one.")
             case "unauthorized":
-                return "Your session expired. Sign in again."
+                return L10n.current.t("Your session expired. Sign in again.")
             default:
-                return "Sign-in failed. Try again in a moment."
+                return L10n.current.t("Sign-in failed. Try again in a moment.")
             }
         case .network:
-            return "Could not reach the server. Check your connection."
+            return L10n.current.t("Could not reach the server. Check your connection.")
         }
     }
 }
@@ -175,14 +182,14 @@ final class AuthManager: ObservableObject {
                authError.code == .canceled {
                 return
             }
-            message = "Apple sign-in failed. Try again."
+            message = L10n.current.t("Apple sign-in failed. Try again.")
         case .success(let authorization):
             guard let credential =
                     authorization.credential as? ASAuthorizationAppleIDCredential,
                   let tokenData = credential.identityToken,
                   let identityToken = String(data: tokenData, encoding: .utf8)
             else {
-                message = "Apple sign-in failed. Try again."
+                message = L10n.current.t("Apple sign-in failed. Try again.")
                 return
             }
             var body: [String: Any] = ["identityToken": identityToken]
@@ -198,7 +205,7 @@ final class AuthManager: ObservableObject {
     func signInWithGoogle() {
         #if canImport(GoogleSignIn) && canImport(UIKit)
         guard let root = Self.rootViewController() else {
-            message = "Google sign-in failed. Try again."
+            message = L10n.current.t("Google sign-in failed. Try again.")
             return
         }
         isWorking = true
@@ -211,12 +218,12 @@ final class AuthManager: ObservableObject {
                 if let error {
                     let nsError = error as NSError
                     if nsError.code != GIDSignInError.canceled.rawValue {
-                        self.message = "Google sign-in failed. Try again."
+                        self.message = L10n.current.t("Google sign-in failed. Try again.")
                     }
                     return
                 }
                 guard let idToken = result?.user.idToken?.tokenString else {
-                    self.message = "Google sign-in failed. Try again."
+                    self.message = L10n.current.t("Google sign-in failed. Try again.")
                     return
                 }
                 var body: [String: Any] = ["idToken": idToken]
@@ -227,7 +234,7 @@ final class AuthManager: ObservableObject {
             }
         }
         #else
-        message = "Google sign-in is not available in this build."
+        message = L10n.current.t("Google sign-in is not available in this build.")
         #endif
     }
 
@@ -242,6 +249,51 @@ final class AuthManager: ObservableObject {
         await perform {
             try await post("/auth/email/login",
                            body: ["email": email, "password": password])
+        }
+    }
+
+    /// Honest reset: returns true only when the backend has an email
+    /// provider configured and accepted the request. Until then the UI
+    /// says reset is unavailable instead of pretending a code was sent.
+    func requestPasswordReset(email: String) async -> Bool {
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            let data = try await requestData("/auth/email/reset/request",
+                                             method: "POST",
+                                             body: ["email": email], token: nil)
+            let response = try JSONDecoder().decode(ResetRequestResponse.self, from: data)
+            if response.deliveryConfigured == true {
+                message = L10n.current.t("If that email has an account, a reset code is on its way. It expires in 30 minutes.")
+                return true
+            }
+            message = L10n.current.t("Password reset by email is not available yet. Sign in with Apple or Google, or contact support for help.")
+            return false
+        } catch let error as AuthError {
+            message = error.errorDescription
+            return false
+        } catch {
+            message = AuthError.network.errorDescription
+            return false
+        }
+    }
+
+    func resetPassword(email: String, code: String, newPassword: String) async -> Bool {
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            _ = try await requestData("/auth/email/reset/confirm",
+                                      method: "POST",
+                                      body: ["email": email, "code": code,
+                                             "password": newPassword], token: nil)
+            message = L10n.current.t("Password reset. Sign in with your new password.")
+            return true
+        } catch let error as AuthError {
+            message = error.errorDescription
+            return false
+        } catch {
+            message = AuthError.network.errorDescription
+            return false
         }
     }
 

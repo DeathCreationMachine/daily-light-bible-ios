@@ -1,10 +1,12 @@
 import SwiftUI
 
 struct TodayView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     @State private var showJournalEditor = false
     @State private var showPaywall = false
     @State private var selectedSession: PrayerSession?
+    @State private var proCardDismissed = false
 
     private var isEvening: Bool {
         Calendar.current.component(.hour, from: Date()) >= 20
@@ -26,6 +28,7 @@ struct TodayView: View {
                     if isEvening { sleepCard }
                     verseCard
                     devotionalCard
+                    if showProCard { proCard }
                     prayerCard
                     journalCard
                     continueRails
@@ -36,13 +39,13 @@ struct TodayView: View {
             .background(Theme.bg)
             .navigationBarHidden(true)
             .sheet(isPresented: $showJournalEditor) {
-                JournalEditorView().environmentObject(store)
+                JournalEditorView().environmentObject(store).dailyLightLocalized(store)
             }
             .sheet(isPresented: $showPaywall) {
-                PaywallView().environmentObject(store)
+                PaywallView().environmentObject(store).dailyLightLocalized(store)
             }
             .sheet(item: $selectedSession) { session in
-                SessionPlayerView(session: session).environmentObject(store)
+                SessionPlayerView(session: session).environmentObject(store).dailyLightLocalized(store)
             }
         }
     }
@@ -51,7 +54,7 @@ struct TodayView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
                 Wordmark()
-                Text(Date().formatted(date: .complete, time: .omitted))
+                Text(Date(), format: .dateTime.weekday(.wide).day().month(.wide).year())
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
             }
@@ -64,9 +67,9 @@ struct TodayView: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    SectionTitle(text: "Today's rhythm")
+                    SectionTitle(text: L.t("Today's rhythm"))
                     Spacer()
-                    Text("\(doneCount) of \(steps.count)")
+                    Text(L.f("%d of %d", doneCount, steps.count))
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.muted)
                 }
@@ -75,13 +78,13 @@ struct TodayView: View {
                         VStack(spacing: 6) {
                             Image(systemName: store.isTodayStepDone(step.id) ? "checkmark.circle" : step.icon)
                                 .foregroundStyle(store.isTodayStepDone(step.id) ? Theme.success : Theme.gold)
-                            Text(step.title).font(.caption2).foregroundStyle(Theme.muted)
+                            Text(L.t(step.title)).font(.caption2).foregroundStyle(Theme.muted)
                         }
                         .frame(maxWidth: .infinity)
                     }
                 }
                 if doneCount == steps.count {
-                    Text("Complete for today. Rest in it.")
+                    Text(L.t("Complete for today. Rest in it."))
                         .font(.footnote)
                         .foregroundStyle(Theme.success)
                 }
@@ -92,16 +95,16 @@ struct TodayView: View {
     private var verseCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                SectionTitle(text: "Verse of the day")
+                SectionTitle(text: L.t("Verse of the day"))
                 VerseTextView(ref: dailyRef, size: store.textSize + 2)
                 HStack(spacing: 16) {
-                    Button(store.isTodayStepDone("verse") ? "Received" : "Receive this verse") {
+                    Button(store.isTodayStepDone("verse") ? L.t("Received") : L.t("Receive this verse")) {
                         store.completeTodayStep("verse")
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.gold)
                     ShareLink(item: "\(BibleData.shared.verseText(dailyRef)) — \(BibleData.shared.refLabel(dailyRef))") {
-                        Label("Share", systemImage: "square.and.arrow.up")
+                        Label(L.t("Share"), systemImage: "square.and.arrow.up")
                             .font(.subheadline.weight(.semibold))
                     }
                     .foregroundStyle(Theme.gold)
@@ -114,7 +117,7 @@ struct TodayView: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    SectionTitle(text: "Daily devotional · \(devotional.theme)")
+                    SectionTitle(text: "\(L.t("Daily devotional")) · \(L.t(devotional.theme))")
                     Spacer()
                     ProBadge(isFree: true)
                 }
@@ -134,12 +137,47 @@ struct TodayView: View {
                             store.audio.speak("\(devotional.title). \(BibleData.shared.verseText(VerseRef.parse(devotional.ref))) \(devotional.reflection) \(devotional.prayer)")
                         }
                     } label: {
-                        Label(store.audio.isSpeaking ? "Stop" : "Listen",
+                        Label(store.audio.isSpeaking ? L.t("Stop") : L.t("Listen"),
                               systemImage: store.audio.isSpeaking ? "stop.circle" : "play.circle")
                     }
-                    Button(store.isTodayStepDone("devotional") ? "Done" : "Mark as read") {
+                    Button(store.isTodayStepDone("devotional") ? L.t("Done") : L.t("Mark as read")) {
                         store.completeTodayStep("devotional")
                     }
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.gold)
+            }
+        }
+    }
+
+    /// Value-first paywall timing: only after today's free devotional is
+    /// done, never during onboarding, at most once every 7 days, and
+    /// dismissible. No hard gate on free content.
+    private var showProCard: Bool {
+        guard !store.isPro, !proCardDismissed,
+              store.isTodayStepDone("devotional") else { return false }
+        let last = UserDefaults.standard.double(forKey: "dl.proCardLastShown")
+        return last == 0 || Date().timeIntervalSince1970 - last > 7 * 86400
+    }
+
+    private var proCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(text: L.t("Enjoying Daily Light?"))
+                Text(L.t("You finished today's devotional. Pro adds the human-voice Audio Bible, the full prayer and sleep library, and every reading plan."))
+                    .foregroundStyle(Theme.muted)
+                HStack(spacing: 16) {
+                    Button(L.t("See Pro")) {
+                        UserDefaults.standard.set(Date().timeIntervalSince1970,
+                                                  forKey: "dl.proCardLastShown")
+                        showPaywall = true
+                    }
+                    Button(L.t("Not today")) {
+                        UserDefaults.standard.set(Date().timeIntervalSince1970,
+                                                  forKey: "dl.proCardLastShown")
+                        proCardDismissed = true
+                    }
+                    .foregroundStyle(Theme.muted)
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.gold)
@@ -162,7 +200,7 @@ struct TodayView: View {
         return Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    SectionTitle(text: "Guided prayer")
+                    SectionTitle(text: L.t("Guided prayer"))
                     Spacer()
                     ProBadge(isFree: isSessionFree(session) || store.isPro)
                 }
@@ -175,7 +213,7 @@ struct TodayView: View {
                         showPaywall = true
                     }
                 } label: {
-                    Label("Begin · 5, 10, or 15 minutes", systemImage: "play.circle")
+                    Label(L.t("Begin · 5, 10, or 15 minutes"), systemImage: "play.circle")
                         .font(.subheadline.weight(.semibold))
                 }
                 .foregroundStyle(Theme.gold)
@@ -186,15 +224,15 @@ struct TodayView: View {
     private var journalCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                SectionTitle(text: "Prayer journal")
+                SectionTitle(text: L.t("Prayer journal"))
                 Text(store.isTodayStepDone("journal")
-                     ? "You have journaled today. Your words are kept safely on this device."
-                     : "What is on your heart today? A few honest lines are enough.")
+                     ? L.t("You have journaled today. Your words are kept safely on this device.")
+                     : L.t("What is on your heart today? A few honest lines are enough."))
                     .foregroundStyle(Theme.muted)
                 Button {
                     showJournalEditor = true
                 } label: {
-                    Label("Write in journal", systemImage: "pencil.line")
+                    Label(L.t("Write in journal"), systemImage: "pencil.line")
                         .font(.subheadline.weight(.semibold))
                 }
                 .foregroundStyle(Theme.gold)
@@ -207,7 +245,7 @@ struct TodayView: View {
         return Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    SectionTitle(text: isEvening ? "Tonight" : "Sleep & rest")
+                    SectionTitle(text: isEvening ? L.t("Tonight") : L.t("Sleep & rest"))
                     Spacer()
                     ProBadge(isFree: isSessionFree(session) || store.isPro)
                 }
@@ -220,7 +258,7 @@ struct TodayView: View {
                         showPaywall = true
                     }
                 } label: {
-                    Label("Listen before sleep", systemImage: "moon.stars")
+                    Label(L.t("Listen before sleep"), systemImage: "moon.stars")
                         .font(.subheadline.weight(.semibold))
                 }
                 .foregroundStyle(Theme.gold)
@@ -233,11 +271,11 @@ struct TodayView: View {
         if let last = store.lastRead {
             Card {
                 VStack(alignment: .leading, spacing: 8) {
-                    SectionTitle(text: "Continue reading")
+                    SectionTitle(text: L.t("Continue reading"))
                     Text("\(BibleData.shared.book(last.bookId)?.name ?? last.bookId) \(last.chapter)")
                         .font(.display(20))
                         .foregroundStyle(Theme.ink)
-                    Text("Pick up in the Bible tab where you left off.")
+                    Text(L.t("Pick up in the Bible tab where you left off."))
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
                 }
@@ -248,11 +286,11 @@ struct TodayView: View {
             let done = store.planProgress[planId]?.count ?? 0
             Card {
                 VStack(alignment: .leading, spacing: 8) {
-                    SectionTitle(text: "Reading plan")
+                    SectionTitle(text: L.t("Reading plan"))
                     Text(plan.title).font(.display(20)).foregroundStyle(Theme.ink)
                     ProgressView(value: Double(done), total: Double(plan.days.count))
                         .tint(Theme.gold)
-                    Text("\(done) of \(plan.days.count) days complete")
+                    Text(L.f("%d of %d days complete", done, plan.days.count))
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
                 }

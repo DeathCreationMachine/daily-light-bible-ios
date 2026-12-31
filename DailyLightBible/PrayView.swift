@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PrayView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     @State private var topic: String?
     @State private var selectedSession: PrayerSession?
@@ -33,24 +34,24 @@ struct PrayView: View {
                 .padding(20)
             }
             .background(Theme.bg)
-            .navigationTitle("Pray")
+            .navigationTitle(L.t("Pray"))
             .sheet(item: $selectedSession) { session in
-                SessionPlayerView(session: session).environmentObject(store)
+                SessionPlayerView(session: session).environmentObject(store).dailyLightLocalized(store)
             }
             .sheet(isPresented: $showPaywall) {
-                PaywallView().environmentObject(store)
+                PaywallView().environmentObject(store).dailyLightLocalized(store)
             }
             .sheet(isPresented: $showJournalEditor) {
-                JournalEditorView().environmentObject(store)
+                JournalEditorView().environmentObject(store).dailyLightLocalized(store)
             }
         }
     }
 
     private func kindTitle(_ kind: SessionKind) -> String {
         switch kind {
-        case .prayer: return "Guided prayer"
-        case .meditation: return "Christian meditation"
-        case .sleep: return "Sleep stories & night prayer"
+        case .prayer: return L.t("Guided prayer")
+        case .meditation: return L.t("Christian meditation")
+        case .sleep: return L.t("Sleep stories & night prayer")
         }
     }
 
@@ -67,7 +68,7 @@ struct PrayView: View {
 
     private func chip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
+            Text(L.t(title))
                 .font(.subheadline.weight(.medium))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
@@ -87,7 +88,7 @@ struct PrayView: View {
             Card {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(session.topic)
+                        Text(L.t(session.topic))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(Theme.muted)
                         Spacer()
@@ -97,7 +98,7 @@ struct PrayView: View {
                     Text(session.description).font(.subheadline).foregroundStyle(Theme.muted)
                     HStack(spacing: 6) {
                         Image(systemName: "play.circle")
-                        Text("5 · 10 · 15 min")
+                        Text(L.t("5 · 10 · 15 min"))
                             .font(.footnote.weight(.semibold))
                         if store.favorites.contains(session.id) {
                             Image(systemName: "heart.fill").font(.footnote)
@@ -113,19 +114,19 @@ struct PrayView: View {
     private var journalSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                SectionTitle(text: "Prayer journal")
+                SectionTitle(text: L.t("Prayer journal"))
                 Spacer()
                 Button {
                     showJournalEditor = true
                 } label: {
-                    Label("New entry", systemImage: "plus.circle")
+                    Label(L.t("New entry"), systemImage: "plus.circle")
                         .font(.subheadline.weight(.semibold))
                 }
                 .foregroundStyle(Theme.gold)
             }
             if store.journal.isEmpty {
                 Card {
-                    Text("Your prayers, gratitudes, and answered prayers will live here — private, on this device.")
+                    Text(L.t("Your prayers, gratitudes, and answered prayers will live here — private, on this device."))
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -135,7 +136,7 @@ struct PrayView: View {
                         HStack {
                             Text(entry.title).font(.headline).foregroundStyle(Theme.ink)
                             Spacer()
-                            Text(entry.category)
+                            Text(L.t(entry.category))
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(Theme.muted)
                         }
@@ -144,13 +145,13 @@ struct PrayView: View {
                             Button {
                                 store.toggleAnswered(entry)
                             } label: {
-                                Label(entry.answered ? "Answered" : "Mark answered",
+                                Label(entry.answered ? L.t("Answered") : L.t("Mark answered"),
                                       systemImage: entry.answered ? "checkmark.seal" : "seal")
                                     .font(.footnote.weight(.semibold))
                             }
                             .foregroundStyle(entry.answered ? Theme.success : Theme.gold)
                             Spacer()
-                            Text(entry.createdAt.formatted(date: .abbreviated, time: .omitted))
+                            Text(entry.createdAt, format: .dateTime.day().month(.abbreviated).year())
                                 .font(.caption)
                                 .foregroundStyle(Theme.muted)
                             Button(role: .destructive) {

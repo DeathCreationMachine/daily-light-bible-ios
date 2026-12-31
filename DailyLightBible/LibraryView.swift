@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LibraryView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     @State private var showPaywall = false
 
@@ -16,9 +17,9 @@ struct LibraryView: View {
                 .padding(20)
             }
             .background(Theme.bg)
-            .navigationTitle("Library")
+            .navigationTitle(L.t("Library"))
             .sheet(isPresented: $showPaywall) {
-                PaywallView().environmentObject(store)
+                PaywallView().environmentObject(store).dailyLightLocalized(store)
             }
         }
     }
@@ -27,7 +28,7 @@ struct LibraryView: View {
 
     private var plansSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(text: "Reading plans")
+            SectionTitle(text: L.t("Reading plans"))
             ForEach(Plans.all) { plan in
                 if canAccess(free: plan.free) {
                     NavigationLink {
@@ -54,7 +55,7 @@ struct LibraryView: View {
                 Text(plan.description).font(.subheadline).foregroundStyle(Theme.muted)
                 ProgressView(value: Double(done), total: Double(max(plan.days.count, 1)))
                     .tint(Theme.gold)
-                Text("\(done) of \(plan.days.count) days")
+                Text(L.f("%d of %d days", done, plan.days.count))
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
             }
@@ -63,7 +64,7 @@ struct LibraryView: View {
 
     private var playlistsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(text: "Worship music")
+            SectionTitle(text: L.t("Worship music"))
             if let title = store.audio.nowPlayingTitle {
                 Card {
                     HStack {
@@ -108,7 +109,7 @@ struct LibraryView: View {
                                     Image(systemName: "play.circle")
                                     Text(track.title).font(.subheadline)
                                     Spacer()
-                                    Text("\(track.minutes) min").font(.footnote).foregroundStyle(Theme.muted)
+                                    Text(L.f("%d min", track.minutes)).font(.footnote).foregroundStyle(Theme.muted)
                                 }
                                 .foregroundStyle(Theme.ink)
                             }
@@ -122,7 +123,7 @@ struct LibraryView: View {
 
     private var coursesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(text: "Short courses")
+            SectionTitle(text: L.t("Short courses"))
             ForEach(Content.courses) { course in
                 if canAccess(free: course.free) {
                     NavigationLink {
@@ -147,7 +148,7 @@ struct LibraryView: View {
                     ProBadge(isFree: canAccess(free: course.free))
                 }
                 Text(course.description).font(.subheadline).foregroundStyle(Theme.muted)
-                Text("\(course.lessons.count) lessons · \(done) done")
+                Text(L.f("%d lessons · %d done", course.lessons.count, done))
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
             }
@@ -156,7 +157,7 @@ struct LibraryView: View {
 
     private var devotionalsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(text: "Devotionals")
+            SectionTitle(text: L.t("Devotionals"))
             ForEach(Content.devotionals) { devotional in
                 NavigationLink {
                     DevotionalDetailView(devotional: devotional).environmentObject(store)
@@ -165,7 +166,7 @@ struct LibraryView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(devotional.title).font(.headline).foregroundStyle(Theme.ink)
-                                Text(devotional.theme).font(.footnote).foregroundStyle(Theme.muted)
+                                Text(L.t(devotional.theme)).font(.footnote).foregroundStyle(Theme.muted)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
@@ -179,6 +180,7 @@ struct LibraryView: View {
 }
 
 struct PlanDetailView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     let plan: ReadingPlan
     @State private var readerRef: VerseRef?
@@ -186,13 +188,13 @@ struct PlanDetailView: View {
     var body: some View {
         List {
             Section {
-                Button(store.activePlanId == plan.id ? "Active plan" : "Make this my active plan") {
+                Button(store.activePlanId == plan.id ? L.t("Active plan") : L.t("Make this my active plan")) {
                     store.activePlanId = plan.id
                 }
                 .foregroundStyle(Theme.gold)
             }
             ForEach(plan.days) { day in
-                Section("Day \(day.day)") {
+                Section(L.f("Day %d", day.day)) {
                     ForEach(day.readings, id: \.self) { reading in
                         Button {
                             readerRef = VerseRef(bookId: reading.bookId, chapter: reading.chapter, verse: 1)
@@ -208,7 +210,7 @@ struct PlanDetailView: View {
                     Button {
                         store.togglePlanDay(planId: plan.id, day: day.day)
                     } label: {
-                        Label(store.isPlanDayDone(planId: plan.id, day: day.day) ? "Day complete" : "Mark day complete",
+                        Label(store.isPlanDayDone(planId: plan.id, day: day.day) ? L.t("Day complete") : L.t("Mark day complete"),
                               systemImage: store.isPlanDayDone(planId: plan.id, day: day.day) ? "checkmark.circle" : "circle")
                             .foregroundStyle(store.isPlanDayDone(planId: plan.id, day: day.day) ? Theme.success : Theme.gold)
                     }
@@ -229,6 +231,7 @@ struct PlanDetailView: View {
 }
 
 struct CourseDetailView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     let course: Course
 
@@ -239,17 +242,17 @@ struct CourseDetailView: View {
                 ForEach(Array(course.lessons.enumerated()), id: \.offset) { index, lesson in
                     Card {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Day \(index + 1)").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                            Text(L.f("Day %d", index + 1)).font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
                             Text(lesson.title).font(.display(20)).foregroundStyle(Theme.ink)
                             VerseTextView(ref: VerseRef.parse(lesson.ref), size: store.textSize)
                             Text(lesson.body).foregroundStyle(Theme.ink).lineSpacing(store.lineSpacing)
-                            Text("Practice: \(lesson.practice)")
+                            Text(L.f("Practice: %@", lesson.practice))
                                 .font(.subheadline)
                                 .foregroundStyle(Theme.muted)
                             Button {
                                 store.toggleLesson(courseId: course.id, index: index)
                             } label: {
-                                Label(store.isLessonDone(courseId: course.id, index: index) ? "Lesson complete" : "Mark lesson complete",
+                                Label(store.isLessonDone(courseId: course.id, index: index) ? L.t("Lesson complete") : L.t("Mark lesson complete"),
                                       systemImage: store.isLessonDone(courseId: course.id, index: index) ? "checkmark.circle" : "circle")
                                     .font(.subheadline.weight(.semibold))
                             }
@@ -267,13 +270,14 @@ struct CourseDetailView: View {
 }
 
 struct DevotionalDetailView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     let devotional: Devotional
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                SectionTitle(text: devotional.theme)
+                SectionTitle(text: L.t(devotional.theme))
                 Text(devotional.title).font(.display(28)).foregroundStyle(Theme.ink)
                 Card { VerseTextView(ref: VerseRef.parse(devotional.ref), size: store.textSize + 1) }
                 Text(devotional.reflection)
@@ -289,7 +293,7 @@ struct DevotionalDetailView: View {
                         store.audio.speak("\(devotional.title). \(BibleData.shared.verseText(VerseRef.parse(devotional.ref))) \(devotional.reflection) \(devotional.prayer)")
                     }
                 } label: {
-                    Label(store.audio.isSpeaking ? "Stop" : "Listen",
+                    Label(store.audio.isSpeaking ? L.t("Stop") : L.t("Listen"),
                           systemImage: store.audio.isSpeaking ? "stop.circle" : "play.circle")
                         .font(.headline)
                 }

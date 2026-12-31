@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct MoreView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     @State private var showPaywall = false
     @State private var confirmDelete = false
@@ -11,6 +12,7 @@ struct MoreView: View {
         NavigationStack {
             Form {
                 profileSection
+                languageSection
                 subscriptionSection
                 supportSection
                 readingSection
@@ -21,19 +23,19 @@ struct MoreView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
-            .navigationTitle("More")
+            .navigationTitle(L.t("More"))
             .sheet(isPresented: $showPaywall) {
-                PaywallView().environmentObject(store)
+                PaywallView().environmentObject(store).dailyLightLocalized(store)
             }
-            .confirmationDialog("Delete all your data?",
+            .confirmationDialog(L.t("Delete all your data?"),
                                 isPresented: $confirmDelete,
                                 titleVisibility: .visible) {
-                Button("Delete everything", role: .destructive) {
+                Button(L.t("Delete everything"), role: .destructive) {
                     store.deleteAllData()
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(L.t("Cancel"), role: .cancel) {}
             } message: {
-                Text("Bookmarks, highlights, notes, journal entries, progress, and settings on this device will be removed. Your subscription is managed by Apple and is not affected.")
+                Text(L.t("Bookmarks, highlights, notes, journal entries, progress, and settings on this device will be removed. Your subscription is managed by Apple and is not affected."))
             }
             .onAppear {
                 morningTime = Calendar.current.date(
@@ -45,31 +47,44 @@ struct MoreView: View {
     }
 
     private var profileSection: some View {
-        Section("Profile") {
+        Section(L.t("Profile")) {
             AccountSection()
                 .environmentObject(store)
             if !store.goals.isEmpty {
-                LabeledContent("Your goals", value: store.goals.joined(separator: ", "))
+                LabeledContent(L.t("Your goals"), value: store.goals.map { L.t($0) }.joined(separator: ", "))
             }
         }
     }
 
+    private var languageSection: some View {
+        Section(L.t("Language")) {
+            Picker(L.t("Language"), selection: $store.languagePref) {
+                Text(L.t("System")).tag(LanguagePref.system)
+                Text(L.t("English")).tag(LanguagePref.english)
+                Text(L.t("Arabic")).tag(LanguagePref.arabic)
+            }
+            Text(L.t("Interface language. Bible text, devotionals, and prayers remain in English."))
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
+    }
+
     private var subscriptionSection: some View {
-        Section("Daily Light Bible Pro") {
+        Section(L.t("Daily Light Bible Pro")) {
             if store.isPro {
-                Label("Pro is active. Thank you", systemImage: "checkmark.seal")
+                Label(L.t("Pro is active. Thank you"), systemImage: "checkmark.seal")
                     .foregroundStyle(Theme.success)
             } else {
-                Button("Upgrade to Pro — 3-day free trial") { showPaywall = true }
+                Button(L.t("Upgrade to Pro — 3-day free trial")) { showPaywall = true }
                     .foregroundStyle(Theme.gold)
             }
-            Button("Restore purchases") {
+            Button(L.t("Restore purchases")) {
                 Task { await store.monetization.restore() }
             }
-            Link("Manage subscription",
+            Link(L.t("Manage subscription"),
                  destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
             #if DEBUG
-            Toggle("Dev Pro (debug builds only)", isOn: $store.devPro)
+            Toggle(L.t("Dev Pro (debug builds only)"), isOn: $store.devPro)
             #endif
         }
     }
@@ -84,33 +99,33 @@ struct MoreView: View {
     }
 
     private var readingSection: some View {
-        Section("Reading") {
-            Picker("Appearance", selection: $store.appearance) {
+        Section(L.t("Reading")) {
+            Picker(L.t("Appearance"), selection: $store.appearance) {
                 ForEach(AppearanceSetting.allCases, id: \.self) { option in
-                    Text(option.label).tag(option)
+                    Text(L.t(option.label)).tag(option)
                 }
             }
             VStack(alignment: .leading) {
-                Text("Scripture text size: \(Int(store.textSize))")
+                Text(L.f("Scripture text size: %d", Int(store.textSize)))
                 Slider(value: $store.textSize, in: 15...26, step: 1)
                 Text("The Lord is my shepherd; I shall not want.")
                     .font(.scripture(store.textSize))
                     .lineSpacing(store.lineSpacing)
             }
             VStack(alignment: .leading) {
-                Text("Line spacing: \(Int(store.lineSpacing))")
+                Text(L.f("Line spacing: %d", Int(store.lineSpacing)))
                 Slider(value: $store.lineSpacing, in: 2...12, step: 1)
             }
-            LabeledContent("Translation", value: "\(BibleData.shared.translation) (public domain)")
+            LabeledContent(L.t("Translation"), value: L.f("%@ (public domain)", BibleData.shared.translation))
         }
     }
 
     private var notificationSection: some View {
-        Section("Notifications") {
-            Toggle("Morning verse", isOn: $store.morningEnabled)
+        Section(L.t("Notifications")) {
+            Toggle(L.t("Morning verse"), isOn: $store.morningEnabled)
                 .onChange(of: store.morningEnabled) { _, _ in reschedule() }
             if store.morningEnabled {
-                DatePicker("Morning time", selection: $morningTime, displayedComponents: .hourAndMinute)
+                DatePicker(L.t("Morning time"), selection: $morningTime, displayedComponents: .hourAndMinute)
                     .onChange(of: morningTime) { _, value in
                         let c = Calendar.current.dateComponents([.hour, .minute], from: value)
                         store.morningHour = c.hour ?? 7
@@ -118,10 +133,10 @@ struct MoreView: View {
                         reschedule()
                     }
             }
-            Toggle("Evening prayer", isOn: $store.eveningEnabled)
+            Toggle(L.t("Evening prayer"), isOn: $store.eveningEnabled)
                 .onChange(of: store.eveningEnabled) { _, _ in reschedule() }
             if store.eveningEnabled {
-                DatePicker("Evening time", selection: $eveningTime, displayedComponents: .hourAndMinute)
+                DatePicker(L.t("Evening time"), selection: $eveningTime, displayedComponents: .hourAndMinute)
                     .onChange(of: eveningTime) { _, value in
                         let c = Calendar.current.dateComponents([.hour, .minute], from: value)
                         store.eveningHour = c.hour ?? 21
@@ -138,26 +153,26 @@ struct MoreView: View {
     }
 
     private var habitSection: some View {
-        Section("Habit") {
+        Section(L.t("Habit")) {
             if store.streakVisible {
-                LabeledContent("Current streak", value: "\(store.streak) day\(store.streak == 1 ? "" : "s")")
+                LabeledContent(L.t("Current streak"), value: L.f("%d day(s)", store.streak))
             }
-            Toggle("Show streak", isOn: $store.streakVisible)
-            Text("Your streak works fully offline. Miss a day and a grace day repairs it once a week — showing up matters more than perfection.")
+            Toggle(L.t("Show streak"), isOn: $store.streakVisible)
+            Text(L.t("Your streak works fully offline. Miss a day and a grace day repairs it once a week — showing up matters more than perfection."))
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
-            Toggle("Background music in sessions", isOn: $store.backgroundMusic)
+            Toggle(L.t("Background music in sessions"), isOn: $store.backgroundMusic)
         }
     }
 
     private var aboutSection: some View {
-        Section("About") {
-            Link("Privacy Policy",
+        Section(L.t("About")) {
+            Link(L.t("Privacy Policy"),
                  destination: URL(string: "https://deathcreationmachine.github.io/daily-light-bible/privacy.html")!)
-            Link("Terms of Use",
+            Link(L.t("Terms of Use"),
                  destination: URL(string: "https://deathcreationmachine.github.io/daily-light-bible/terms.html")!)
-            LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
-            Text("Scripture: World English Bible, public domain. Audio Bible: World English Bible read by Winfred W. Henson (public domain, via eBible.org). Worship: historic public-domain hymn recordings via Internet Archive. Devotionals, prayers, and stories are original to Daily Light Bible.")
+            LabeledContent(L.t("Version"), value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+            Text(L.t("Scripture: World English Bible, public domain. Audio Bible: World English Bible read by Winfred W. Henson (public domain, via eBible.org). Worship: historic public-domain hymn recordings via Internet Archive. Devotionals, prayers, and stories are original to Daily Light Bible."))
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
         }
@@ -165,7 +180,7 @@ struct MoreView: View {
 
     private var dangerSection: some View {
         Section {
-            Button("Delete all my data", role: .destructive) {
+            Button(L.t("Delete all my data"), role: .destructive) {
                 confirmDelete = true
             }
         }

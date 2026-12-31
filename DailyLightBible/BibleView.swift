@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct BibleView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     @State private var query = ""
     @State private var hits: [SearchHit] = []
@@ -14,21 +15,21 @@ struct BibleView: View {
                     NavigationLink {
                         SavedView(path: $path).environmentObject(store)
                     } label: {
-                        Label("Saved — bookmarks, highlights, notes", systemImage: "bookmark")
+                        Label(L.t("Saved — bookmarks, highlights, notes"), systemImage: "bookmark")
                     }
                     if let last = store.lastRead {
                         Button {
                             path = [VerseRef(bookId: last.bookId, chapter: last.chapter, verse: 1)]
                         } label: {
-                            Label("Continue: \(BibleData.shared.book(last.bookId)?.name ?? last.bookId) \(last.chapter)",
+                            Label(L.f("Continue: %@ %d", BibleData.shared.book(last.bookId)?.name ?? last.bookId, last.chapter),
                                   systemImage: "arrow.uturn.forward")
                         }
                     }
                 }
                 if searching {
-                    Section("Search results") {
+                    Section(L.t("Search results")) {
                         if hits.isEmpty {
-                            Text("No verses found. Try at least 3 letters.")
+                            Text(L.t("No verses found. Try at least 3 letters."))
                                 .foregroundStyle(Theme.muted)
                         }
                         ForEach(hits) { hit in
@@ -53,8 +54,8 @@ struct BibleView: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
-            .navigationTitle("Bible")
-            .searchable(text: $query, prompt: "Search verses — try “mercy”")
+            .navigationTitle(L.t("Bible"))
+            .searchable(text: $query, prompt: L.t("Search verses — try “mercy”"))
             .onSubmit(of: .search) { runSearch() }
             .onChange(of: query) { _, value in
                 if value.isEmpty { searching = false; hits = [] }
@@ -75,7 +76,7 @@ struct BibleView: View {
     }
 
     private func bookSection(title: String, testament: String) -> some View {
-        Section(title) {
+        Section(L.t(title)) {
             ForEach(BibleData.shared.books.filter { $0.testament == testament }) { book in
                 NavigationLink {
                     ChapterGridView(book: book, path: $path).environmentObject(store)
@@ -83,7 +84,7 @@ struct BibleView: View {
                     HStack {
                         Text(book.name).foregroundStyle(Theme.ink)
                         Spacer()
-                        Text("\(book.chapters.count) chapters")
+                        Text(L.f("%d chapters", book.chapters.count))
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)
                     }
@@ -94,6 +95,7 @@ struct BibleView: View {
 }
 
 struct ChapterGridView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     let book: BibleBook
     @Binding var path: [VerseRef]
@@ -124,6 +126,7 @@ struct ChapterGridView: View {
 }
 
 struct ReaderView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     let initialRef: VerseRef
     var showsCloseButton = false
@@ -169,7 +172,7 @@ struct ReaderView: View {
         .toolbar {
             if showsCloseButton {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    Button(L.t("Close")) { dismiss() }
                 }
             }
         }
@@ -177,7 +180,7 @@ struct ReaderView: View {
             VerseActionsView(ref: ref).environmentObject(store)
         }
         .sheet(isPresented: $showPaywall) {
-            PaywallView().environmentObject(store)
+            PaywallView().environmentObject(store).dailyLightLocalized(store)
         }
     }
 
@@ -227,14 +230,14 @@ struct ReaderView: View {
                 VStack(spacing: 2) {
                     Image(systemName: listenIcon)
                         .font(.title2)
-                    Text(listenLabel)
+                    Text(L.t(listenLabel))
                         .font(.caption2)
                 }
                 .foregroundStyle(Theme.gold)
             }
         }
         if isThisChapterAudio, let title = store.audio.chapterAudioTitle {
-            Label(store.audio.isChapterLoading ? "Loading narration…" : title,
+            Label(store.audio.isChapterLoading ? L.t("Loading narration…") : title,
                   systemImage: "waveform")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.gold)
@@ -333,11 +336,11 @@ struct ReaderView: View {
     }
 
     private var listenLabel: String {
-        if !store.isPro { return "Audio · Pro" }
-        if isThisChapterAudio, store.audio.isSpeaking { return "Stop" }
-        if isThisChapterAudio, store.audio.isChapterPlaying { return "Pause" }
-        if isThisChapterAudio { return "Resume" }
-        return "Listen"
+        if !store.isPro { return L.t("Audio · Pro") }
+        if isThisChapterAudio, store.audio.isSpeaking { return L.t("Stop") }
+        if isThisChapterAudio, store.audio.isChapterPlaying { return L.t("Pause") }
+        if isThisChapterAudio { return L.t("Resume") }
+        return L.t("Listen")
     }
 
     private func verseRow(number: Int, text: String) -> some View {
@@ -375,7 +378,7 @@ struct ReaderView: View {
                 if chapter > 1 { chapter -= 1 }
                 store.lastRead = VerseRef(bookId: bookId, chapter: chapter, verse: 1)
             } label: {
-                Label("Previous", systemImage: "chevron.left")
+                Label(L.t("Previous"), systemImage: "chevron.left")
             }
             .disabled(chapter <= 1)
             Spacer()
@@ -384,7 +387,7 @@ struct ReaderView: View {
                 store.lastRead = VerseRef(bookId: bookId, chapter: chapter, verse: 1)
                 store.recordActivity()
             } label: {
-                Label("Next", systemImage: "chevron.right")
+                Label(L.t("Next"), systemImage: "chevron.right")
             }
             .disabled(chapter >= (book?.chapters.count ?? 1))
         }
@@ -394,6 +397,7 @@ struct ReaderView: View {
 }
 
 struct VerseActionsView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     @Environment(\.dismiss) var dismiss
     let ref: VerseRef
@@ -408,12 +412,12 @@ struct VerseActionsView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     Card { VerseTextView(ref: ref, size: store.textSize + 1) }
 
-                    SectionTitle(text: "Highlight")
+                    SectionTitle(text: L.t("Highlight"))
                     HStack(spacing: 12) {
                         ForEach(Highlights.all) { color in
                             Button {
                                 if !store.setHighlight(ref, colorId: color.id) {
-                                    limitMessage = "Free plan includes \(freeLimit) highlights. Pro makes them unlimited."
+                                    limitMessage = L.f("Free plan includes %d highlights. Pro makes them unlimited.", freeLimit)
                                 }
                             } label: {
                                 Circle()
@@ -423,9 +427,9 @@ struct VerseActionsView: View {
                                         store.highlights[ref.key] == color.id ? Theme.gold : Theme.line,
                                         lineWidth: store.highlights[ref.key] == color.id ? 3 : 1))
                             }
-                            .accessibilityLabel(color.label)
+                            .accessibilityLabel(L.t(color.label))
                         }
-                        Button("Clear") { store.setHighlight(ref, colorId: nil) }
+                        Button(L.t("Clear")) { store.setHighlight(ref, colorId: nil) }
                             .foregroundStyle(Theme.muted)
                     }
 
@@ -433,17 +437,17 @@ struct VerseActionsView: View {
                         Button {
                             store.toggleBookmark(ref)
                         } label: {
-                            Label(store.bookmarks.contains(ref.key) ? "Bookmarked" : "Bookmark",
+                            Label(store.bookmarks.contains(ref.key) ? L.t("Bookmarked") : L.t("Bookmark"),
                                   systemImage: store.bookmarks.contains(ref.key) ? "bookmark.fill" : "bookmark")
                         }
                         Button {
                             UIPasteboard.general.string =
                                 "\(BibleData.shared.verseText(ref)) — \(BibleData.shared.refLabel(ref))"
                         } label: {
-                            Label("Copy", systemImage: "doc.on.doc")
+                            Label(L.t("Copy"), systemImage: "doc.on.doc")
                         }
                         ShareLink(item: "\(BibleData.shared.verseText(ref)) — \(BibleData.shared.refLabel(ref))") {
-                            Label("Share", systemImage: "square.and.arrow.up")
+                            Label(L.t("Share"), systemImage: "square.and.arrow.up")
                         }
                     }
                     .font(.subheadline.weight(.semibold))
@@ -452,7 +456,7 @@ struct VerseActionsView: View {
                     if store.isPro {
                         if let imageURL {
                             ShareLink(item: imageURL) {
-                                Label("Share verse image", systemImage: "photo")
+                                Label(L.t("Share verse image"), systemImage: "photo")
                                     .font(.subheadline.weight(.semibold))
                             }
                             .foregroundStyle(Theme.gold)
@@ -460,7 +464,7 @@ struct VerseActionsView: View {
                             Button {
                                 imageURL = renderVerseImage(ref)
                             } label: {
-                                Label("Create verse image", systemImage: "photo")
+                                Label(L.t("Create verse image"), systemImage: "photo")
                                     .font(.subheadline.weight(.semibold))
                             }
                             .foregroundStyle(Theme.gold)
@@ -469,24 +473,24 @@ struct VerseActionsView: View {
                         Button {
                             showPaywall = true
                         } label: {
-                            Label("Verse image sharing · Pro", systemImage: "photo")
+                            Label(L.t("Verse image sharing · Pro"), systemImage: "photo")
                                 .font(.subheadline.weight(.semibold))
                         }
                         .foregroundStyle(Theme.gold)
                     }
 
-                    SectionTitle(text: "Personal note")
+                    SectionTitle(text: L.t("Personal note"))
                     TextEditor(text: $noteText)
                         .frame(minHeight: 90)
                         .padding(8)
                         .background(Theme.surface)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line, lineWidth: 1))
-                    PrimaryButton(title: "Save note") {
+                    PrimaryButton(title: L.t("Save note")) {
                         if store.addNote(ref: ref, text: noteText) {
                             dismiss()
                         } else {
-                            limitMessage = "Free plan includes \(freeLimit) notes. Pro makes them unlimited."
+                            limitMessage = L.f("Free plan includes %d notes. Pro makes them unlimited.", freeLimit)
                         }
                     }
                     .disabled(noteText.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -498,17 +502,17 @@ struct VerseActionsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    Button(L.t("Close")) { dismiss() }
                 }
             }
             .sheet(isPresented: $showPaywall) {
-                PaywallView().environmentObject(store)
+                PaywallView().environmentObject(store).dailyLightLocalized(store)
             }
-            .alert("Free limit reached",
+            .alert(L.t("Free limit reached"),
                    isPresented: Binding(get: { limitMessage != nil },
                                          set: { if !$0 { limitMessage = nil } })) {
-                Button("See Pro") { showPaywall = true }
-                Button("Not now", role: .cancel) {}
+                Button(L.t("See Pro")) { showPaywall = true }
+                Button(L.t("Not now"), role: .cancel) {}
             } message: {
                 Text(limitMessage ?? "")
             }
@@ -517,30 +521,31 @@ struct VerseActionsView: View {
 }
 
 struct SavedView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     @Binding var path: [VerseRef]
 
     var body: some View {
         List {
-            Section("Bookmarks") {
+            Section(L.t("Bookmarks")) {
                 if store.bookmarks.isEmpty {
-                    Text("Tap any verse to bookmark it.").foregroundStyle(Theme.muted)
+                    Text(L.t("Tap any verse to bookmark it.")).foregroundStyle(Theme.muted)
                 }
                 ForEach(store.bookmarks.sorted(), id: \.self) { key in
                     savedRow(ref: VerseRef.parse(key))
                 }
             }
-            Section("Highlights") {
+            Section(L.t("Highlights")) {
                 if store.highlights.isEmpty {
-                    Text("Highlights you add will appear here.").foregroundStyle(Theme.muted)
+                    Text(L.t("Highlights you add will appear here.")).foregroundStyle(Theme.muted)
                 }
                 ForEach(store.highlights.keys.sorted(), id: \.self) { key in
                     savedRow(ref: VerseRef.parse(key))
                 }
             }
-            Section("Notes") {
+            Section(L.t("Notes")) {
                 if store.notes.isEmpty {
-                    Text("Your verse notes will appear here.").foregroundStyle(Theme.muted)
+                    Text(L.t("Your verse notes will appear here.")).foregroundStyle(Theme.muted)
                 }
                 ForEach(store.notes) { note in
                     VStack(alignment: .leading, spacing: 4) {
@@ -548,7 +553,7 @@ struct SavedView: View {
                         Text(note.text).font(.footnote).foregroundStyle(Theme.muted)
                     }
                     .swipeActions {
-                        Button("Delete", role: .destructive) { store.deleteNote(note) }
+                        Button(L.t("Delete"), role: .destructive) { store.deleteNote(note) }
                     }
                 }
             }
@@ -556,7 +561,7 @@ struct SavedView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(Theme.bg)
-        .navigationTitle("Saved")
+        .navigationTitle(L.t("Saved"))
     }
 
     private func savedRow(ref: VerseRef) -> some View {

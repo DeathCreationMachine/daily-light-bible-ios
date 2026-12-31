@@ -32,15 +32,24 @@ struct RootView: View {
     var body: some View {
         TabView {
             TodayView()
-                .tabItem { Label("Today", systemImage: "sunrise") }
+                .tabItem { Label(store.l10n.t("Today"), systemImage: "sunrise") }
             BibleView()
-                .tabItem { Label("Bible", systemImage: "book") }
+                .tabItem { Label(store.l10n.t("Bible"), systemImage: "book") }
             PrayView()
-                .tabItem { Label("Pray", systemImage: "hands.sparkles") }
+                .tabItem { Label(store.l10n.t("Pray"), systemImage: "hands.sparkles") }
             LibraryView()
-                .tabItem { Label("Library", systemImage: "books.vertical") }
+                .tabItem { Label(store.l10n.t("Library"), systemImage: "books.vertical") }
             MoreView()
-                .tabItem { Label("More", systemImage: "ellipsis.circle") }
+                .tabItem { Label(store.l10n.t("More"), systemImage: "ellipsis.circle") }
+        }
+        .environment(\.l10n, store.l10n)
+        .environment(\.layoutDirection, store.lang.layoutDirection)
+        .environment(\.locale, store.lang.locale)
+        .onChange(of: store.languagePref) { _, _ in
+            NotificationManager.reschedule(store: store)
+        }
+        .onChange(of: store.activityDates) { _, _ in
+            NotificationManager.reschedule(store: store)
         }
         .fullScreenCover(isPresented: Binding(
             get: { !store.onboarded },
@@ -48,6 +57,9 @@ struct RootView: View {
         )) {
             OnboardingView()
                 .environmentObject(store)
+                .environment(\.l10n, store.l10n)
+                .environment(\.layoutDirection, store.lang.layoutDirection)
+                .environment(\.locale, store.lang.locale)
         }
         .onAppear {
             NotificationManager.reschedule(store: store)

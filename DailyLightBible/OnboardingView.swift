@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct OnboardingView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     @State private var step = 0
-    @State private var showPaywall = false
     @State private var reminderTime = Calendar.current.date(bySettingHour: 7, minute: 0, second: 0, of: Date()) ?? Date()
 
     var body: some View {
@@ -12,7 +12,7 @@ struct OnboardingView: View {
                 Wordmark()
                 Spacer()
                 if step < 4 {
-                    Button("Skip") { finish() }
+                    Button(L.t("Skip")) { finish() }
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -32,23 +32,20 @@ struct OnboardingView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            PrimaryButton(title: step == 4 ? "Begin" : "Continue") {
+            PrimaryButton(title: step == 4 ? L.t("Begin") : L.t("Continue")) {
                 if step < 4 { step += 1 } else { finish() }
             }
         }
         .padding(24)
         .background(Theme.bg)
-        .sheet(isPresented: $showPaywall) {
-            PaywallView().environmentObject(store)
-        }
     }
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Begin each day in the light")
+            Text(L.t("Begin each day in the light"))
                 .font(.display(32))
                 .foregroundStyle(Theme.ink)
-            Text("The full Bible, a daily verse and devotional, guided prayer, worship, and sleep stories — in one calm place.")
+            Text(L.t("The full Bible, a daily verse and devotional, guided prayer, worship, and sleep stories — in one calm place."))
                 .foregroundStyle(Theme.muted)
             Card { VerseTextView(ref: BibleData.shared.dailyVerse()) }
         }
@@ -56,10 +53,10 @@ struct OnboardingView: View {
 
     private var goals: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("What are you hoping for?")
+            Text(L.t("What are you hoping for?"))
                 .font(.display(28))
                 .foregroundStyle(Theme.ink)
-            Text("Choose any that fit. We will shape your Today page around them.")
+            Text(L.t("Choose any that fit. We will shape your Today page around them."))
                 .foregroundStyle(Theme.muted)
             ForEach(goalOptions, id: \.self) { goal in
                 Button {
@@ -70,7 +67,7 @@ struct OnboardingView: View {
                     }
                 } label: {
                     HStack {
-                        Text(goal).foregroundStyle(Theme.ink)
+                        Text(L.t(goal)).foregroundStyle(Theme.ink)
                         Spacer()
                         Image(systemName: store.goals.contains(goal) ? "checkmark.circle" : "circle")
                             .foregroundStyle(Theme.gold)
@@ -87,29 +84,26 @@ struct OnboardingView: View {
 
     private var reminder: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("A verse to wake up to")
+            Text(L.t("A verse to wake up to"))
                 .font(.display(28))
                 .foregroundStyle(Theme.ink)
-            Text("We can send your daily verse each morning, and a gentle evening prayer reminder. Change or turn them off anytime in Settings.")
+            Text(L.t("We can send your daily verse each morning, and a gentle evening prayer reminder. Change or turn them off anytime in Settings."))
                 .foregroundStyle(Theme.muted)
-            DatePicker("Morning verse", selection: $reminderTime, displayedComponents: .hourAndMinute)
+            DatePicker(L.t("Morning verse"), selection: $reminderTime, displayedComponents: .hourAndMinute)
                 .foregroundStyle(Theme.ink)
-            Toggle("Morning verse notification", isOn: $store.morningEnabled)
-            Toggle("Evening prayer notification", isOn: $store.eveningEnabled)
+            Toggle(L.t("Morning verse notification"), isOn: $store.morningEnabled)
+            Toggle(L.t("Evening prayer notification"), isOn: $store.eveningEnabled)
         }
     }
 
     private var proIntro: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Daily Light Bible Pro")
+            Text(L.t("Daily Light Bible Pro"))
                 .font(.display(28))
                 .foregroundStyle(Theme.ink)
-            Text("The Bible, daily verse, and devotional are free. Pro includes the full prayer, sleep, and course library, every reading plan, the human-voice Audio Bible (real narration, not a robot), and unlimited notes — $39.99/year or $5.99/month after a 3-day free trial.")
+            Text(L.t("The Bible, daily verse, and devotional are free. Pro includes the full prayer, sleep, and course library, every reading plan, the human-voice Audio Bible (real narration, not a robot), and unlimited notes — $39.99/year or $5.99/month after a 3-day free trial."))
                 .foregroundStyle(Theme.muted)
-            Button("See Pro plans") { showPaywall = true }
-                .font(.headline)
-                .foregroundStyle(Theme.gold)
-            Text("You can explore free first and upgrade anytime.")
+            Text(L.t("You can explore free first and upgrade anytime."))
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
         }
@@ -117,14 +111,14 @@ struct OnboardingView: View {
 
     private var signIn: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Your profile")
+            Text(L.t("Your profile"))
                 .font(.display(28))
                 .foregroundStyle(Theme.ink)
-            Text("Sign in with Apple, Google, or email to sync your library across devices — or continue as a guest. Everything works either way.")
+            Text(L.t("Sign in with Apple, Google, or email to sync your library across devices — or continue as a guest. Everything works either way."))
                 .foregroundStyle(Theme.muted)
             AccountSection()
                 .environmentObject(store)
-            Button("Continue as guest") {
+            Button(L.t("Continue as guest")) {
                 store.provider = "guest"
                 finish()
             }
