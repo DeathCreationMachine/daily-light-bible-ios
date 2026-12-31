@@ -32,7 +32,7 @@
 		A3D3FF35FA104560AC434425 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4ABCFC9C16F4E068484B6E0 /* AuthManager.swift */; };
 		383EF8406DE740E8A6F783F9 /* AccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAD2D65434C4C1695668F21 /* AccountViews.swift */; };
 		83CFB5DDDE5A49D1A03FF9E7 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 5F5D8E591F5441628C3A6B5A /* GoogleSignIn */; };
-A1B2C3D4E5F60718293A4B5C /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* Localization.swift */ };
+		A1B2C3D4E5F60718293A4B5C /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* Localization.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
