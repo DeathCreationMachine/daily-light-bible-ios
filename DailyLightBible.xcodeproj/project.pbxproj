@@ -32,6 +32,7 @@
 		A3D3FF35FA104560AC434425 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4ABCFC9C16F4E068484B6E0 /* AuthManager.swift */; };
 		383EF8406DE740E8A6F783F9 /* AccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAD2D65434C4C1695668F21 /* AccountViews.swift */; };
 		83CFB5DDDE5A49D1A03FF9E7 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 5F5D8E591F5441628C3A6B5A /* GoogleSignIn */; };
+A1B2C3D4E5F60718293A4B5C /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* Localization.swift */ };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -63,6 +64,7 @@
 		C4348C55A416731DE0FA9047 /* DailyLightBible.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DailyLightBible.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4ABCFC9C16F4E068484B6E0 /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
 		AAAD2D65434C4C1695668F21 /* AccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountViews.swift; sourceTree = "<group>"; };
+A1B2C3D4E5F60718293A4B5D /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -92,6 +94,7 @@
 				ACC45D06634D33A167B97451 /* Audio.swift */,
 				B4ABCFC9C16F4E068484B6E0 /* AuthManager.swift */,
 				AAAD2D65434C4C1695668F21 /* AccountViews.swift */,
+A1B2C3D4E5F60718293A4B5D /* Localization.swift */,
 				9A03459F2FAB7F7DCFDFEC53 /* BibleData.swift */,
 				6DA66E95FD0E3578798D028E /* BibleView.swift */,
 				2BAEE6CE767C67ECAE633F0A /* Components.swift */,
@@ -177,6 +180,7 @@
 			knownRegions = (
 				en,
 				Base,
+ar,
 			);
 			mainGroup = 60758ED258AEFED12E241234;
 			packageReferences = (
@@ -199,6 +203,7 @@
 				1C5F049DC7224D5FF34BC286 /* Audio.swift in Sources */,
 				A3D3FF35FA104560AC434425 /* AuthManager.swift in Sources */,
 				383EF8406DE740E8A6F783F9 /* AccountViews.swift in Sources */,
+A1B2C3D4E5F60718293A4B5C /* Localization.swift in Sources */,
 				442338472F6A805CCBC9354D /* BibleData.swift in Sources */,
 				28280D0771409B705472232D /* BibleView.swift in Sources */,
 				DB5B01DF9A853F8481FF72AE /* Components.swift in Sources */,
