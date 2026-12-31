@@ -32,7 +32,7 @@ bundled Bible text were carried over unchanged.
   or guest; appearance (light/dark/system),
   adjustable scripture text size/line spacing, morning/evening notification
   toggles and times, subscription management, privacy/terms, delete data.
-- **Onboarding**: 5 steps (welcome → goals → reminder time → soft paywall →
+- **Onboarding**: 5 steps (welcome → goals → reminder time → Pro info (no paywall sheet; value-first prompt after first devotional, 7-day cooldown) →
   optional sign-in), skippable; guest mode fully functional.
 
 ## Free vs Pro
@@ -72,7 +72,7 @@ toggle exists behind `#if DEBUG`.
   library document (`backend/`, Cloudflare Worker + D1 `daily-light-api`;
   see backend/README.md for deploy steps). Guests keep everything on
   device. **No ads anywhere, and no Remove Ads product.**
-- **Email account gaps**: no email verification or password-reset flow yet.
+- **Email reset**: real code flow (backend + app) gated on Resend secrets (`RESEND_API_KEY`, `RESET_FROM_EMAIL`); until configured the app honestly says reset is unavailable. No email verification yet.
 - **IAP needs App Store Connect**: subscription group, both products, the
   3-day introductory offer, and the $9.99 consumable support tip must be
   created (PUBLISHING.md); paywall falls back to $5.99/$39.99 display (tip
