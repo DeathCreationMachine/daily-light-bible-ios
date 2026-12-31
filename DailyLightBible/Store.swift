@@ -56,6 +56,13 @@ final class LightStore: ObservableObject {
     @Published var userEmail: String? { didSet { save() } }
     @Published var provider: String? { didSet { save() } }
     @Published var appearance: AppearanceSetting = .system { didSet { save() } }
+    /// Interface language: follows the iPhone language by default, manual
+    /// override in More. Device-local (UserDefaults), never synced.
+    @Published var languagePref: LanguagePref = .system {
+        didSet { UserDefaults.standard.set(languagePref.rawValue, forKey: "languagePref") }
+    }
+    var lang: AppLang { languagePref.resolved }
+    var l10n: L10n { L10n(lang: lang) }
     @Published var textSize: Double = 18 { didSet { save() } }
     @Published var lineSpacing: Double = 6 { didSet { save() } }
     @Published var morningEnabled = true { didSet { save() } }
@@ -93,6 +100,7 @@ final class LightStore: ObservableObject {
     }
 
     init() {
+        languagePref = LanguagePref.stored
         load()
         isLoading = false
         monetization.objectWillChange

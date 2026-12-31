@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SessionPlayerView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     @Environment(\.dismiss) var dismiss
     let session: PrayerSession
@@ -21,7 +22,7 @@ struct SessionPlayerView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    SectionTitle(text: "\(session.kind.rawValue.capitalized) · \(session.topic)")
+                    SectionTitle(text: "\(L.t(session.kind.rawValue.capitalized)) · \(L.t(session.topic))")
                     Text(session.title).font(.display(28)).foregroundStyle(Theme.ink)
                     Text(session.description).foregroundStyle(Theme.muted)
                     Card { VerseTextView(ref: VerseRef.parse(session.ref), size: store.textSize) }
@@ -29,11 +30,11 @@ struct SessionPlayerView: View {
                     if finished {
                         Card {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text("Amen").font(.display(24)).foregroundStyle(Theme.ink)
-                                Text("Take a moment to write what you sensed, asked, or received.")
+                                Text(L.t("Amen")).font(.display(24)).foregroundStyle(Theme.ink)
+                                Text(L.t("Take a moment to write what you sensed, asked, or received."))
                                     .foregroundStyle(Theme.muted)
-                                PrimaryButton(title: "Journal about this prayer") { showJournal = true }
-                                Button("Close") { dismiss() }
+                                PrimaryButton(title: L.t("Journal about this prayer")) { showJournal = true }
+                                Button(L.t("Close")) { dismiss() }
                                     .foregroundStyle(Theme.gold)
                             }
                         }
@@ -41,7 +42,7 @@ struct SessionPlayerView: View {
                         lengthPicker
                         Card {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text("Step \(stepIndex + 1) of \(session.steps.count)")
+                                Text(L.f("Step %d of %d", stepIndex + 1, session.steps.count))
                                     .font(.footnote.weight(.semibold))
                                     .foregroundStyle(Theme.gold)
                                 Text(session.steps[stepIndex])
@@ -68,7 +69,7 @@ struct SessionPlayerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { stopAll(); dismiss() }
+                    Button(L.t("Close")) { stopAll(); dismiss() }
                 }
             }
             .sheet(isPresented: $showJournal) {
@@ -81,14 +82,14 @@ struct SessionPlayerView: View {
 
     private var timeLabel: String {
         let total = secondsLeft + (session.steps.count - stepIndex - 1) * stepSeconds
-        return String(format: "%d:%02d remaining", total / 60, total % 60)
+        return String(format: L.t("%d:%02d remaining"), total / 60, total % 60)
     }
 
     private var lengthPicker: some View {
-        Picker("Length", selection: $minutes) {
-            Text("5 min").tag(5)
-            Text("10 min").tag(10)
-            Text("15 min").tag(15)
+        Picker(L.t("Length"), selection: $minutes) {
+            Text(L.t("5 min")).tag(5)
+            Text(L.t("10 min")).tag(10)
+            Text(L.t("15 min")).tag(15)
         }
         .pickerStyle(.segmented)
         .disabled(running)
@@ -99,11 +100,11 @@ struct SessionPlayerView: View {
             Button {
                 if running { pause() } else { start() }
             } label: {
-                Label(running ? "Pause" : "Begin", systemImage: running ? "pause.circle" : "play.circle")
+                Label(running ? L.t("Pause") : L.t("Begin"), systemImage: running ? "pause.circle" : "play.circle")
                     .font(.headline)
             }
             .foregroundStyle(Theme.gold)
-            Button("Next step") { advance() }
+            Button(L.t("Next step")) { advance() }
                 .foregroundStyle(Theme.gold)
             Spacer()
             Button {
@@ -117,18 +118,18 @@ struct SessionPlayerView: View {
 
     private var toggles: some View {
         VStack(spacing: 12) {
-            Toggle("Listen (spoken guidance)", isOn: $listen)
-            Toggle("Background music", isOn: $store.backgroundMusic)
+            Toggle(L.t("Listen (spoken guidance)"), isOn: $listen)
+            Toggle(L.t("Background music"), isOn: $store.backgroundMusic)
                 .onChange(of: store.backgroundMusic) { _, on in
                     if on && running { store.audio.startBackgroundMusic() }
                     if !on { store.audio.stopBackgroundMusic() }
                 }
             if session.kind == .sleep {
-                Picker("Sleep timer", selection: $sleepTimerMinutes) {
-                    Text("Off").tag(0)
-                    Text("15 min").tag(15)
-                    Text("30 min").tag(30)
-                    Text("45 min").tag(45)
+                Picker(L.t("Sleep timer"), selection: $sleepTimerMinutes) {
+                    Text(L.t("Off")).tag(0)
+                    Text(L.t("15 min")).tag(15)
+                    Text(L.t("30 min")).tag(30)
+                    Text(L.t("45 min")).tag(45)
                 }
                 .onChange(of: sleepTimerMinutes) { _, value in
                     store.audio.setSleepTimer(minutes: value)
@@ -184,6 +185,7 @@ struct SessionPlayerView: View {
 }
 
 struct JournalEditorView: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
     @Environment(\.dismiss) var dismiss
     var prefillTitle: String = ""
@@ -194,24 +196,24 @@ struct JournalEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Title", text: $title)
-                Picker("Category", selection: $category) {
-                    ForEach(journalCategories, id: \.self) { Text($0).tag($0) }
+                TextField(L.t("Title"), text: $title)
+                Picker(L.t("Category"), selection: $category) {
+                    ForEach(journalCategories, id: \.self) { Text(L.t($0)).tag($0) }
                 }
-                Section("Your prayer") {
+                Section(L.t("Your prayer")) {
                     TextEditor(text: $body_)
                         .frame(minHeight: 160)
                 }
             }
-            .navigationTitle("Prayer journal")
+            .navigationTitle(L.t("Prayer journal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(L.t("Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        store.addJournal(title: title.isEmpty ? "Untitled prayer" : title,
+                    Button(L.t("Save")) {
+                        store.addJournal(title: title.isEmpty ? L.t("Untitled prayer") : title,
                                          body: body_, category: category)
                         store.completeTodayStep("journal")
                         dismiss()

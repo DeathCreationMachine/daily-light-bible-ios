@@ -13,13 +13,14 @@ struct Card<Content: View>: View {
 }
 
 struct SectionTitle: View {
+    @Environment(\.l10n) private var L
     let text: String
     var body: some View {
         HStack(spacing: 8) {
             Rectangle()
                 .fill(Theme.gold)
                 .frame(width: 16, height: 2)
-            Text(text)
+            Text(L.t(text))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.ink)
         }
@@ -27,20 +28,22 @@ struct SectionTitle: View {
 }
 
 struct ProBadge: View {
+    @Environment(\.l10n) private var L
     let isFree: Bool
     var body: some View {
-        Text(isFree ? "Free" : "Pro")
+        Text(isFree ? L.t("Free") : L.t("Pro"))
             .font(.footnote.weight(.medium))
             .foregroundStyle(isFree ? Theme.muted : Theme.gold)
     }
 }
 
 struct PrimaryButton: View {
+    @Environment(\.l10n) private var L
     let title: String
     var action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title)
+            Text(L.t(title))
                 .font(.body.weight(.medium))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
@@ -122,11 +125,12 @@ func renderVerseImage(_ ref: VerseRef) -> URL? {
 }
 
 struct StreakPill: View {
+    @Environment(\.l10n) private var L
     let streak: Int
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "sunrise")
-            Text("\(streak) day\(streak == 1 ? "" : "s")")
+            Text(L.f("%d day(s)", streak))
                 .font(.footnote.weight(.medium))
         }
         .foregroundStyle(Theme.muted)
@@ -137,6 +141,7 @@ struct StreakPill: View {
 /// More and on the paywall. Not a charitable donation — a thank-you to the
 /// person who made the app.
 struct BlessDeveloperCard: View {
+    @Environment(\.l10n) private var L
     @EnvironmentObject var store: LightStore
 
     var body: some View {
@@ -145,11 +150,11 @@ struct BlessDeveloperCard: View {
                 HStack(spacing: 8) {
                     Image(systemName: "gift")
                         .foregroundStyle(Theme.gold)
-                    Text("Bless the Developer")
+                    Text(L.t("Bless the Developer"))
                         .font(.headline)
                         .foregroundStyle(Theme.ink)
                 }
-                Text("Daily Light Bible is made by one developer. If this app blesses you, you can bless the developer back — God bless you.")
+                Text(L.t("Daily Light Bible is made by one developer. If this app blesses you, you can bless the developer back — God bless you."))
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
                 if let thanks = store.monetization.thankYouMessage {
@@ -161,8 +166,8 @@ struct BlessDeveloperCard: View {
                     Task { await store.monetization.purchaseSupport() }
                 } label: {
                     Text(store.monetization.isLoading
-                         ? "Please wait…"
-                         : "Bless the Developer · \(store.monetization.supportProduct?.displayPrice ?? "$9.99")")
+                         ? L.t("Please wait…")
+                         : L.f("Bless the Developer · %@", store.monetization.supportProduct?.displayPrice ?? "$9.99"))
                         .font(.body.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
@@ -171,7 +176,7 @@ struct BlessDeveloperCard: View {
                             .stroke(Theme.gold, lineWidth: 1.5))
                 }
                 .disabled(store.monetization.isLoading)
-                Text("One-time tip. It unlocks no features — Pro is separate above.")
+                Text(L.t("One-time tip. It unlocks no features — Pro is separate above."))
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
             }

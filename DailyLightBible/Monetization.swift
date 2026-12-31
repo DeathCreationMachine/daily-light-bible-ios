@@ -80,7 +80,7 @@ final class Monetization: ObservableObject {
                 break
             }
         } catch {
-            errorMessage = "Purchase could not be completed. Please try again."
+            errorMessage = L10n.current.t("Purchase could not be completed. Please try again.")
         }
     }
 
@@ -88,7 +88,7 @@ final class Monetization: ObservableObject {
     /// isPro; the transaction is finished so it can be given again.
     func purchaseSupport() async {
         guard let product = supportProduct else {
-            errorMessage = "Support is not available yet. Please try again later."
+            errorMessage = L10n.current.t("Support is not available yet. Please try again later.")
             return
         }
         isLoading = true
@@ -99,7 +99,7 @@ final class Monetization: ObservableObject {
             case .success(let verification):
                 if case .verified(let transaction) = verification {
                     await transaction.finish()
-                    thankYouMessage = "God bless you. Thank you for supporting Daily Light Bible."
+                    thankYouMessage = L10n.current.t("God bless you. Thank you for supporting Daily Light Bible.")
                 }
             case .userCancelled, .pending:
                 break
@@ -107,7 +107,7 @@ final class Monetization: ObservableObject {
                 break
             }
         } catch {
-            errorMessage = "Purchase could not be completed. Please try again."
+            errorMessage = L10n.current.t("Purchase could not be completed. Please try again.")
         }
     }
 
@@ -118,10 +118,10 @@ final class Monetization: ObservableObject {
             try await StoreKit.AppStore.sync()
             await refreshEntitlements()
             if !isPro {
-                errorMessage = "No active Pro subscription was found for this Apple ID."
+                errorMessage = L10n.current.t("No active Pro subscription was found for this Apple ID.")
             }
         } catch {
-            errorMessage = "Restore could not be completed. Please try again."
+            errorMessage = L10n.current.t("Restore could not be completed. Please try again.")
         }
     }
 }

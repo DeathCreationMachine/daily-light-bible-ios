@@ -164,7 +164,7 @@ final class AudioManager: NSObject, ObservableObject {
         isChapterPlaying = false
         isChapterLoading = false
         chapterAudioTitle = nil
-        chapterNotice = "The narration recording couldn't load, so this chapter is being read by your device voice instead."
+        chapterNotice = L10n.current.t("The narration recording couldn't load, so this chapter is being read by your device voice instead.")
         clearNowPlaying()
         // Keep chapterAudioRef so the reader button can stop the speech.
         speak(text)
@@ -173,7 +173,7 @@ final class AudioManager: NSObject, ObservableObject {
     /// TTS path when no human recording exists for a book — also announced.
     func speakChapterFallback(refKey: String, text: String) {
         chapterAudioRef = refKey
-        chapterNotice = "No human recording for this book yet, so this chapter is being read by your device voice."
+        chapterNotice = L10n.current.t("No human recording for this book yet, so this chapter is being read by your device voice.")
         speak(text)
     }
 
