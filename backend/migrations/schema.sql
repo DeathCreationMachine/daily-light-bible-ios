@@ -39,6 +39,14 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
 
+CREATE TABLE IF NOT EXISTS password_resets (
+  user_id    TEXT PRIMARY KEY,
+  code_hash  TEXT NOT NULL,    -- salted SHA-256 of the 6-digit code
+  expires_at INTEGER NOT NULL,
+  attempts   INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS sync_data (
   user_id    TEXT PRIMARY KEY,
   data       TEXT NOT NULL,    -- JSON document: the user's library state
