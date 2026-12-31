@@ -334,3 +334,72 @@ test("auth endpoints are rate limited", async () => {
   assert.equal(last.status, 429);
   assert.equal(last.json.error, "rate_limited");
 });
+
+test("password reset: honest gate, code flow, session invalidation", async () => {
+  const env = makeEnv();
+  const ip = "198.51.100.92";
+  let r = await call(env, "POST", "/auth/email/register", {
+    body: { email: "reset@example.com", password: "old password" }, ip,
+  });
+  assert.equal(r.status, 200);
+  const oldToken = r.json.token;
+
+  // No email provider configured: honest deliveryConfigured=false, no code row.
+  r = await call(env, "POST", "/auth/email/reset/request", {
+    body: { email: "reset@example.com" }, ip,
+  });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.deliveryConfigured, false);
+  assert.equal(env.DB.db.prepare("SELECT COUNT(*) AS n FROM password_resets").get().n, 0);
+
+  // Provider configured: capture the emailed code via fetch stub.
+  env.RESEND_API_KEY = "test-key";
+  env.RESET_FROM_EMAIL = "Daily Light <reset@example.com>";
+  let emailed = "";
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => {
+    assert.equal(String(url), "https://api.resend.com/emails");
+    emailed = JSON.parse(opts.body).text;
+    return new Response("{}", { status: 200 });
+  };
+  try {
+    r = await call(env, "POST", "/auth/email/reset/request", {
+      body: { email: "reset@example.com" }, ip,
+    });
+    assert.equal(r.json.deliveryConfigured, true);
+    // Unknown email: identical response, no enumeration.
+    const r2 = await call(env, "POST", "/auth/email/reset/request", {
+      body: { email: "nobody@example.com" }, ip,
+    });
+    assert.deepEqual(r2.json, r.json);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  const code = emailed.match(/\b(\d{6})\b/)[1];
+  const row = env.DB.db.prepare("SELECT * FROM password_resets").get();
+  assert.ok(!JSON.stringify(row).includes(code), "code stored only as hash");
+
+  r = await call(env, "POST", "/auth/email/reset/confirm", {
+    body: { email: "reset@example.com", code: "000000" === code ? "111111" : "000000", password: "new password" }, ip,
+  });
+  assert.equal(r.status, 400);
+  r = await call(env, "POST", "/auth/email/reset/confirm", {
+    body: { email: "reset@example.com", code, password: "new password" }, ip,
+  });
+  assert.equal(r.status, 200);
+  // Old session invalidated, old password dead, new password works, code single-use.
+  r = await call(env, "GET", "/auth/me", { token: oldToken, ip });
+  assert.equal(r.status, 401);
+  r = await call(env, "POST", "/auth/email/login", {
+    body: { email: "reset@example.com", password: "old password" }, ip,
+  });
+  assert.equal(r.status, 401);
+  r = await call(env, "POST", "/auth/email/login", {
+    body: { email: "reset@example.com", password: "new password" }, ip,
+  });
+  assert.equal(r.status, 200);
+  r = await call(env, "POST", "/auth/email/reset/confirm", {
+    body: { email: "reset@example.com", code, password: "third password" }, ip,
+  });
+  assert.equal(r.status, 400);
+});
