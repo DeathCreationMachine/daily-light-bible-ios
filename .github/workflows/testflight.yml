@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apply changed packages
         run: |
-          for z in *-changed.zip; do [ -f "$z" ] || continue; echo "== $z"; unzip -l "$z"; rm -rf /tmp/pkg; mkdir -p /tmp/pkg; unzip -o -q "$z" -d /tmp/pkg; rm -rf /tmp/pkg/__MACOSX; if [ -d /tmp/pkg/daily-light-bible-ios ]; then cp -R /tmp/pkg/daily-light-bible-ios/. .; else cp -R /tmp/pkg/. .; fi; echo "APPLIED $z"; done
+          for z in $(ls *-changed.zip 2>/dev/null | grep -v revenuecat || true; ls *revenuecat*-changed.zip 2>/dev/null || true); do [ -f "$z" ] || continue; echo "== $z"; unzip -l "$z"; rm -rf /tmp/pkg; mkdir -p /tmp/pkg; unzip -o -q "$z" -d /tmp/pkg; rm -rf /tmp/pkg/__MACOSX; if [ -d /tmp/pkg/daily-light-bible-ios ]; then cp -R /tmp/pkg/daily-light-bible-ios/. .; else cp -R /tmp/pkg/. .; fi; echo "APPLIED $z"; done
           git status --porcelain | head -100
 
       - name: Select latest Xcode
